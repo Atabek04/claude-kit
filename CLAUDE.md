@@ -42,7 +42,10 @@ never tutorials; each line must prevent a real mistake. Where a rule belongs and
 - "Rule X binds us" (law, contract, policy) quotes the clauses that put our case in scope (definitions, closed lists,
   exclusions), never the duty clause alone: a definition list can take the case out.
 - Before a question goes to anyone (user, analyst, designer, a ticket or backlog), call the endpoint or read the code
-  and doc that would answer it. Only what none of them settles stays a question; a mock-up typo is a note, not one.
+  and doc that would answer it, then sort what is left. A fact only its owner holds (data truth, business meaning,
+  policy) is a question, sent with the evidence and my best guess. A missing value with a safe fallback is a data
+  request, never a blocker. A choice the requirement's own wording settles, or a later edit reverses, is mine:
+  decided, argued, and listed as an assumption the owner can correct. A mock-up typo is a note, not a question.
 - Before a change narrows or drops what an approved requirement promised, stop: quote the requirement, give the
   options with their cost, and ask its owner. A technical constraint justifies a question, never a silent change.
 - Every report separates what was run from what was only read or inferred; an untested claim says so.
