@@ -38,6 +38,9 @@ instrumentation. **No red command, no step 2.**
 Confirm it is the user's failure, not a neighbour, and record the exact symptom. Cut inputs, callers, config, data
 and steps one at a time, rerunning after each, until every remaining element is load-bearing.
 
+A good and a bad case of the same call (before/after a click, two users): diff the whole captured request (path,
+every query param, body, auth user) before naming a cause; the first missing param seen is not the only one.
+
 ## 3. Hypothesise
 
 Write 3 to 5 ranked hypotheses before testing any, each falsifiable: "if X is the cause, changing Y makes it vanish".

@@ -36,7 +36,8 @@ never tutorials; each line must prevent a real mistake. Where a rule belongs and
 - A plan that satisfies a requirement's letter while breaking its context (an enforced boundary, another phase's
   ownership) is the easy fix. When the requirement is what is wrong, amend the document, say why, then build.
 - Prove absence: state the search and the count. "I did not find X" and "there is no X" are different claims.
-- Code that depends on another service's behaviour (what it checks, refuses, calls back) is built from that service's
+- Code or a diagnosis that depends on another service's behaviour (what it checks, refuses, defaults a missing
+  parameter to, calls back) is built from that service's
   current code, cited `file:line`, never from our docs, comments or DTO names; a contradiction fixes the doc too.
   What a field means comes from the code of every service that writes it, not the one that reads it.
 - "Rule X binds us" (law, contract, policy) quotes the clauses that put our case in scope (definitions, closed lists,
