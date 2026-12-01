@@ -8,8 +8,8 @@ argument-hint: "<behaviour to build or change>"
 
 A green suite is the target an agent optimises for, so the tests decide what "done" means. This loop makes them
 worth keeping: each one fails for the right reason first, asserts behaviour through a public interface, and takes its
-expected value from somewhere other than the code. `rules/testing.md` names the four shapes that pass while
-protecting nothing; the Tests section of the matching `kit:review` stack reference and the project's own testing
+expected value from somewhere other than the code. `rules/testing.md` names the shapes that pass while
+protecting nothing, `kit:test-design` decides which tests exist and at which level; the Tests section of the matching `kit:review` stack reference and the project's own testing
 rule add the stack checks.
 
 ## 1. Agree the seams
@@ -23,8 +23,8 @@ public interface reaches the behaviour), that is a design question: say so befor
 ## 2. List the behaviours
 
 Write the behaviours as one-line cases with literal inputs and outputs, from the request, the issue or the user:
-happy path, each rule's boundary, each failure the caller can see. Ask for any expected value you would otherwise
-have to compute with the code you are about to write. This list is the plan; it is not written as tests yet.
+happy path, each rule's boundary, each failure the caller can see, after the existing-test grep and level choice of
+`kit:test-design`. Ask for any expected value you would otherwise have to compute with the code you are about to write. This list is the plan; it is not written as tests yet.
 
 ## 3. One slice at a time
 
