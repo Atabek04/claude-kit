@@ -28,3 +28,9 @@ else's test; never write them, and name them when you find them. A project's own
   fixtures through the code's writers or with every field the invariant needs, and let the database enforce it.
 - **Clock-bound:** a performance test asserts wall time inside a shared run, so it measures the machine's load. Assert
   a statement count or a query plan, or time it in isolation.
+- **Duplicate:** a second test or class asserts an outcome another test already pins at the same or a lower level, so
+  one defect fails twice and every change edits both. Grep first and extend the existing test (`kit:test-design`).
+- **Config pin:** the test asserts a default value, a config file's text, a description string or that a class or
+  bean is absent, so it restates the code and fails only on a rename. Assert the behaviour the value drives.
+- **Context-splitting:** a class adds its own property override, bean override or profile to a shared integration
+  base, so the suite starts one more application context for it. Put shared mocks and properties in the base class.
