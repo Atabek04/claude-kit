@@ -25,9 +25,10 @@ The comment rules have the same problem. They are in the global rules, and a mod
 under any directory holding a `.hand-typed` file. The owner creates that file in a learning project; deleting it lifts
 the gate. The rule it enforces: `rules/hand-typed.md`.
 
-## The comment-hygiene gate
+## The no-slop gate
 
-`no-slop.sh` enforces the "Code" comment and naming rules from the kit `CLAUDE.md` mechanically.
+`no-slop.sh` mechanically enforces the "Code" comment and naming rules from the kit `CLAUDE.md` and the UI defaults
+listed under Rules.
 
 | Mode | Use |
 |---|---|
@@ -48,6 +49,12 @@ A run-cap violation counts when its run contains an added line.
 block or docstring, delimiter-only lines not counted), `width` (120 characters), `changelog`, `roadmap`, `commented-out-code`, `ticket-id`
 (config only), `go-package-doc`, `banned-name`. Markdown runs only `changelog`. `hint_for` in the script gives the fix for each.
 
+UI files (`tsx jsx ts js css scss html vue svelte astro`, comment lines skipped) also get the mechanical half of the
+`frontend-design` skill's defaults list: `ui-glass` (backdrop blur over 4px outside a dialog `::backdrop`), `ui-glow`
+(zero-offset shadow blurred 8px or more, coloured shadow utilities), `ui-side-stripe` (start or left border of 2px or
+more, except near a `blockquote`), `ui-gradient-text`, `ui-purple-gradient`, `ui-elastic-easing` (a cubic-bezier y
+outside 0..1, back/elastic/bounce eases). Layout and type defaults need judgement and stay with the skill's critique.
+
 ### Per-project config
 
 `<root>/.claude/comment-rules`, `key=value` lines, `#` comments. Parsed with sed, never sourced.
@@ -56,10 +63,12 @@ block or docstring, delimiter-only lines not counted), `width` (120 characters),
 ticket_regex=\b(BR|PL)-[0-9]+\b
 exempt=docs/specs/* corpus/**
 todo_anchor=docs/backlog/
+ui_allow=ui-glass
 ```
 
 `exempt` globs are relative to the root; `**` means `*`. `todo_anchor` makes `TODO(docs/backlog/<file>.md#<item>): <what>`
-the only allowed form. Always exempt: any `CLAUDE.md`, and in this repo the script itself, `plugin/false-positives.md`
+the only allowed form. `ui_allow` turns off the listed `ui-*` rules for a project whose design system chose that look.
+Always exempt: any `CLAUDE.md`, and in this repo the script itself, `plugin/false-positives.md`
 and `test/fixtures/`.
 For experiments, `--config <file>` or `NO_SLOP_CONFIG` replaces the config file.
 

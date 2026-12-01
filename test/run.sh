@@ -93,6 +93,7 @@ set_config() {
                 'exempt=docs/specs/* corpus/**' > "$PROJ/.claude/comment-rules"
             ;;
         anchor) printf '%s\n' 'todo_anchor=docs/backlog/' > "$PROJ/.claude/comment-rules" ;;
+        ui-allow) printf '%s\n' 'ui_allow=ui-glass ui-glow' > "$PROJ/.claude/comment-rules" ;;
         *) rm -f "$PROJ/.claude/comment-rules" ;;
     esac
 }

@@ -1,12 +1,12 @@
 #!/bin/bash
-# Comment-hygiene gate. No arguments: PreToolUse hook. Otherwise --diff <base> [--staged] or --tree [--ceiling N].
+# Comment, naming and UI-default gate. No arguments: PreToolUse hook. Otherwise --diff <base> [--staged] or --tree [--ceiling N].
 # Rules, per-project config and the false-positive process are in docs/gates.md.
 set -u
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-IFS= read -r -d '' AWK_SCAN <<'AWK_EOF' || true
+IFS= read -r -d '' AWK_LIB <<'AWK_EOF' || true
 function ltrim(s) { sub(/^[ \t]+/, "", s); return s }
 function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
 
@@ -27,7 +27,96 @@ function trunc(s, n,   i, c, seen) {
     }
     return substr(s, 1, i - 1)
 }
+AWK_EOF
 
+IFS= read -r -d '' AWK_UI <<'AWK_EOF' || true
+function hit(rule) {
+    if (index(" " allow " ", " " rule " ") == 0) print nr "\t" nr "\t" rule "\t" trunc(trim(line), 100)
+}
+
+function token_before(s, p,   i) {
+    i = p - 1
+    while (i > 0 && substr(s, i, 1) !~ /[ \t"'`{(]/) i--
+    return substr(s, i + 1, p - i - 1)
+}
+
+# A blur of 4px or less, or one on a dialog's ::backdrop, is a scrim behind a modal, not a glass surface.
+function glass_hit(s,   rest, p, size) {
+    rest = s
+    while ((p = index(rest, "backdrop-blur")) > 0) {
+        size = substr(rest, p + 13)
+        if (token_before(rest, p) !~ /backdrop:/ && size !~ /^-(xs|none|\[[0-4](\.[0-9]+)?px\])/) return 1
+        rest = substr(rest, p + 13)
+    }
+    if (in_backdrop || s ~ /::backdrop/) return 0
+    return s ~ /(backdrop-filter|backdropFilter)["']?[ \t]*:[^;}]*blur\((([5-9]|[1-9][0-9]+)(\.[0-9]+)?px|[^)0-9])/
+}
+
+function near_blockquote() { return last_quote > 0 && nr - last_quote <= 6 }
+
+# Zero offset with a blur of 8px or more is a halo; 0 0 0 Npx is a ring and stays.
+function glow_hit(s) {
+    if (s ~ /(^|[ \t"'`:])(drop-)?shadow-\[0(px)?_0(px)?_([89]|[1-9][0-9]+)px/) return 1
+    if (s ~ /(^|[ \t"'`:])shadow-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-[0-9]/) return 1
+    if (s ~ /drop-shadow\(0(px)?[ \t]+0(px)?[ \t]+([89]|[1-9][0-9]+)px/) return 1
+    return s ~ /(box-shadow|text-shadow|boxShadow|textShadow|--[a-z-]*shadow[a-z-]*)["']?[ \t]*:/ &&
+        s ~ /(^|[ \t,:"'`(])0(px)?[ \t]+0(px)?[ \t]+([89]|[1-9][0-9]+)px/
+}
+
+function stripe_hit(s) {
+    if (s ~ /(^|[ \t"'`:])border-[ls]-([2-9]|[1-9][0-9]+|\[([2-9]|[1-9][0-9]+)px\])([ \t"'`]|$)/) return 1
+    if (s ~ /border-(left|inline-start)(-width)?[ \t]*:[ \t]*([2-9]|[1-9][0-9]+)px/) return 1
+    return s ~ /border(Left|InlineStart)(Width)?[ \t]*:[ \t]*["'`]?([2-9]|[1-9][0-9]+)(px)?([^0-9]|$)/
+}
+
+function purple_gradient_hit(s) {
+    if (s ~ /gradient|bg-linear|bg-radial|bg-conic/ && s ~ /(^|[ \t"'`:])(from|via|to)-(purple|violet|indigo|fuchsia)-[0-9]/)
+        return 1
+    return s ~ /gradient\([^)]*(purple|violet|indigo|fuchsia|magenta)/
+}
+
+# Any y control point outside 0..1 overshoots and springs back.
+function elastic_hit(s,   rest, p, q, args, n, v) {
+    if (s ~ /["'](ease(In|Out|InOut)(Back|Elastic|Bounce)|back(In|Out|InOut)|anticipate)["']/) return 1
+    rest = s
+    while ((p = index(rest, "cubic-bezier(")) > 0) {
+        rest = substr(rest, p + 13)
+        q = index(rest, ")")
+        if (q == 0) return 0
+        n = split(trim(substr(rest, 1, q - 1)), args, /[ \t,_]+/)
+        if (n == 4) {
+            v = args[2] + 0
+            if (v < 0 || v > 1) return 1
+            v = args[4] + 0
+            if (v < 0 || v > 1) return 1
+        }
+    }
+    return 0
+}
+
+BEGIN { allow = ENVIRON["NS_UI_ALLOW"]; in_backdrop = 0; last_quote = 0 }
+
+{
+    line = $0
+    sub(/\r$/, "", line)
+    nr = NR
+    if (line ~ /::?backdrop/ && line ~ /\{/) in_backdrop = 1
+    if (line ~ /blockquote/) last_quote = nr
+    if (ltrim(line) !~ /^(\/\/|\/\*|\*|\{\/\*|<!--)/) {
+        if (glass_hit(line)) hit("ui-glass")
+        if (glow_hit(line)) hit("ui-glow")
+        # A start border on a blockquote is the typographic convention for a quotation.
+        if (stripe_hit(line) && !near_blockquote()) hit("ui-side-stripe")
+        if (line ~ /[bB]ackground-?[cC]lip["']?[ \t]*:[ \t]*["']?text/ || line ~ /(^|[ \t"'`:])bg-clip-text([ \t"'`]|$)/)
+            hit("ui-gradient-text")
+        if (purple_gradient_hit(line)) hit("ui-purple-gradient")
+        if (elastic_hit(line)) hit("ui-elastic-easing")
+    }
+    if (in_backdrop && line ~ /\}/) in_backdrop = 0
+}
+AWK_EOF
+
+IFS= read -r -d '' AWK_SCAN <<'AWK_EOF' || true
 function count_occ(s, pat,   n, p) {
     n = 0
     while ((p = index(s, pat)) > 0) {
@@ -442,6 +531,12 @@ hint_for() {
         commented-out-code) echo "Delete commented-out code; git keeps it." ;;
         ticket-id) echo "Ticket ids mean nothing to the next reader: keep the sentence, delete the id." ;;
         go-package-doc) echo "A Go package comment is one line." ;;
+        ui-glass) echo "Glass is a default look: an opaque surface from the project's tokens. A dialog backdrop may blur." ;;
+        ui-glow) echo "A halo is decoration: a token shadow with an offset, or a 0 0 0 Npx ring for focus." ;;
+        ui-side-stripe) echo "A thick start border as the only accent is a default: mark state with the surface or the text." ;;
+        ui-gradient-text) echo "Gradient text is a default: one token colour; emphasis comes from weight or size." ;;
+        ui-purple-gradient) echo "The purple gradient is the most generated look there is: use the project's palette." ;;
+        ui-elastic-easing) echo "Overshoot reads as a toy: an ease-out curve with control points inside 0..1." ;;
         banned-name) echo "Name the responsibility: no Manager/Helper/Util/Wrapper types, no bare handle/process/execute, no utils or helpers files." ;;
         *) echo "" ;;
     esac
@@ -462,6 +557,17 @@ lang_of() {
     esac
 }
 
+is_ui_file() {
+    case ${1##*.} in
+        tsx | jsx | ts | js | mjs | cjs | css | scss | sass | less | html | vue | svelte | astro) return 0 ;;
+    esac
+    return 1
+}
+
+is_scanned() {
+    [ -n "$(lang_of "$1")" ] || is_ui_file "$1"
+}
+
 ext_of() {
     local base=${1##*/}
     case $base in
@@ -478,12 +584,14 @@ cfg_get() {
 CFG_TICKET=""
 CFG_EXEMPT=""
 CFG_ANCHOR=""
+CFG_UI_ALLOW=""
 
 load_config() {
     local file=$1
     CFG_TICKET=$(cfg_get ticket_regex "$file")
     CFG_EXEMPT=$(cfg_get exempt "$file")
     CFG_ANCHOR=$(cfg_get todo_anchor "$file")
+    CFG_UI_ALLOW=$(cfg_get ui_allow "$file")
     if [ -n "$CFG_TICKET" ]; then
         printf '' | grep -E -e "$CFG_TICKET" > /dev/null 2>&1
         if [ $? -eq 2 ]; then
@@ -528,12 +636,15 @@ is_banned_basename() {
 # Scans $1 as the full text of a file named $2. Emits start<TAB>end<TAB>rule<TAB>text records.
 scan_text() {
     local file=$1 name=$2 lang ext out
+    if is_ui_file "$name"; then
+        NS_UI_ALLOW=$CFG_UI_ALLOW LC_ALL=C awk "$AWK_LIB$AWK_UI" "$file"
+    fi
     lang=$(lang_of "$name")
     [ -z "$lang" ] && return 0
     ext=$(ext_of "$name")
     out=$TMP/scan.out
     NS_LANG=$lang NS_EXT=$ext NS_ANCHOR=$CFG_ANCHOR NS_WANTC=${CFG_TICKET:+1} \
-        LC_ALL=C awk "$AWK_SCAN" "$file" > "$out"
+        LC_ALL=C awk "$AWK_LIB$AWK_SCAN" "$file" > "$out"
     awk -F'\t' '$1 == "V" { print $2 "\t" $3 "\t" $4 "\t" $5 }' "$out"
     if [ -n "$CFG_TICKET" ] && [ "$lang" != md ]; then
         awk -F'\t' '$1 == "C" { print $3 }' "$out" > "$TMP/ctext"
@@ -647,7 +758,7 @@ hook_mode() {
 
     [ -s "$TMP/hook.records" ] || exit 0
     local message rules="" rule hints=""
-    message="Comment-hygiene gate blocked this edit of $rel:"
+    message="no-slop gate blocked this edit of $rel:"
     while IFS=$'\t' read -r _ _ rule text; do
         message="$message
 - $rule: $text"
@@ -691,7 +802,7 @@ tree_mode() {
     git ls-files -z > "$TMP/tree.list"
     while IFS= read -r -d '' f; do
         [ -f "$f" ] || continue
-        [ -n "$(lang_of "$f")" ] || continue
+        is_scanned "$f" || continue
         WALKED_FILES=$((WALKED_FILES + 1))
         is_exempt "$root" "$f" && continue
         SCANNED_FILES=$((SCANNED_FILES + 1))
@@ -700,7 +811,7 @@ tree_mode() {
         report_file "$f" "$TMP/file.records"
     done < "$TMP/tree.list"
 
-    src_total=$(git ls-files | grep -c -E '\.(kt|kts|java|go|swift|ts|tsx|js|mjs|cjs|rs|c|h|cpp|scala|dart|py|sh|bash|zsh|yml|yaml|toml|rb|sql|md)$|(^|/)(Dockerfile|Makefile)$|\.Dockerfile$' || true)
+    src_total=$(git ls-files | grep -c -E '\.(kt|kts|java|go|swift|ts|tsx|js|mjs|cjs|rs|c|h|cpp|scala|dart|py|sh|bash|zsh|yml|yaml|toml|rb|sql|md|jsx|css|scss|sass|less|html|vue|svelte|astro)$|(^|/)(Dockerfile|Makefile)$|\.Dockerfile$' || true)
     if [ "$WALKED_FILES" -lt 20 ] && [ "$src_total" -gt "$WALKED_FILES" ]; then
         printf 'FAIL: walked %s of %s tracked source files. The walk is broken, not the tree clean.\n' "$WALKED_FILES" "$src_total"
         exit 1
@@ -736,7 +847,7 @@ diff_pass() {
 
     flush_diff_file() {
         [ -n "$cur" ] || return 0
-        [ -n "$(lang_of "$cur")" ] || return 0
+        is_scanned "$cur" || return 0
         is_exempt "$ROOT" "$cur" && return 0
         git show "${show_prefix}${cur}" > "$TMP/content" 2> /dev/null || return 0
         SCANNED_FILES=$((SCANNED_FILES + 1))

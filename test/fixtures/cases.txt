@@ -611,3 +611,95 @@ We removed the old flow last week.
 // +build linux
 //line foo.go:10
 func a() {}
+=== ui-glass deny: tailwind surface | web/Card.tsx | deny:ui-glass
+<div className="rounded-xl bg-white/10 backdrop-blur-md p-4" />
+=== ui-glass deny: css | web/card.css | deny:ui-glass
+.card { backdrop-filter: blur(12px); }
+=== ui-glass deny: inline style | web/Card.tsx | deny:ui-glass
+const s = { backdropFilter: "blur(8px)" };
+=== ui-glass allow: tailwind dialog backdrop variant | web/Modal.tsx | allow
+const c = 'backdrop:bg-black/40 backdrop:backdrop-blur-[2px]';
+=== ui-glass allow: css dialog ::backdrop block | web/Modal.tsx | allow
+const css = `
+dialog.m::backdrop {
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+}`;
+=== ui-glass allow: comment line | web/Hud.tsx | allow
+// Subtle shadow on scroll via CSS backdrop-filter
+const a = 1;
+=== ui-glass allow: project ui_allow | web/Card.tsx | allow | ui-allow
+<div className="backdrop-blur-md" />
+=== ui-glow deny: tailwind zero-offset halo | web/Btn.tsx | deny:ui-glow
+<button className="shadow-[0_0_24px_rgba(168,85,247,0.6)]" />
+=== ui-glow deny: coloured shadow utility | web/Btn.tsx | deny:ui-glow
+<button className="shadow-lg shadow-purple-500/50" />
+=== ui-glow deny: css box-shadow halo | web/a.css | deny:ui-glow
+.btn { box-shadow: 0 0 20px rgba(0, 255, 200, 0.7); }
+=== ui-glow deny: shadow token | web/tokens.css | deny:ui-glow
+--shadow-neon: 0 0 16px var(--accent);
+=== ui-glow allow: focus ring | web/Input.tsx | allow
+<input className="focus-within:shadow-[0_0_0_3px_var(--primary)]" />
+=== ui-glow allow: offset shadow | web/a.css | allow
+.card { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+=== ui-glow allow: hairline | web/a.css | allow
+.card { box-shadow: 0 0 1px rgba(0, 0, 0, 0.3); }
+=== ui-glow allow: neutral shadow utility | web/Card.tsx | allow
+<div className="shadow-md shadow-black/10" />
+=== ui-side-stripe deny: tailwind start border | web/Note.tsx | deny:ui-side-stripe
+<div className="rounded-lg border-s-[3px] border-s-accent px-4" />
+=== ui-side-stripe deny: tailwind left border | web/Note.tsx | deny:ui-side-stripe
+<div className="border-l-4 border-blue-500 pl-4" />
+=== ui-side-stripe deny: css | web/a.scss | deny:ui-side-stripe
+.note { border-left: 4px solid var(--accent); }
+=== ui-side-stripe deny: react-native style | app/Note.tsx | deny:ui-side-stripe
+const s = { borderLeftWidth: 3, borderLeftColor: "red" };
+=== ui-side-stripe allow: start border colour only | web/Note.tsx | allow
+<div className="border border-s-accent" />
+=== ui-side-stripe allow: hairline start border | web/Nav.tsx | allow
+<nav className="border-s border-l-[1px]" />
+=== ui-side-stripe allow: end border | web/Nav.tsx | allow
+<nav className="border-e-2 border-r-4" />
+=== ui-gradient-text deny: tailwind | web/Hero.tsx | deny:ui-gradient-text
+<h1 className="bg-gradient-to-r from-amber-400 to-red-500 bg-clip-text text-transparent" />
+=== ui-gradient-text deny: css | web/a.css | deny:ui-gradient-text
+h1 { -webkit-background-clip: text; }
+=== ui-gradient-text allow: padding box clip | web/a.css | allow
+.x { background-clip: padding-box; }
+=== ui-purple-gradient deny: tailwind stops | web/Hero.tsx | deny:ui-purple-gradient
+<section className="bg-gradient-to-br from-violet-600 to-cyan-400" />
+=== ui-purple-gradient deny: css named colour | web/a.css | deny:ui-purple-gradient
+.hero { background: linear-gradient(135deg, purple, blue); }
+=== ui-purple-gradient allow: token gold cta | web/Cta.tsx | allow
+<a className="bg-gradient-to-r from-[var(--accent)] to-[var(--accent-hover)]" />
+=== ui-purple-gradient allow: flat violet text | web/Tag.tsx | allow
+<span className="text-violet-700" />
+=== ui-elastic-easing deny: overshoot bezier | web/a.css | deny:ui-elastic-easing
+.pop { transition: transform 300ms cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+=== ui-elastic-easing deny: tailwind arbitrary ease | web/Pop.tsx | deny:ui-elastic-easing
+<div className="ease-[cubic-bezier(0.34,1.56,0.64,1)]" />
+=== ui-elastic-easing deny: framer named ease | web/Pop.tsx | deny:ui-elastic-easing
+const t = { ease: "backOut", duration: 0.3 };
+=== ui-elastic-easing allow: ease-out bezier | web/a.css | allow
+.fade { transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1); }
+=== ui-rules allow: kotlin file never scanned for ui | src/A.kt | allow
+val c = "backdrop-blur-md border-l-4"
+=== ui-rules edit: inherited stripe line does not block | web/Note.tsx | edit:allow
+<div className="border-l-4" />
+--- new ---
+<div className="border-l-4" />
+<p className="text-sm" />
+=== ui-glass allow: inline scrim blur 2px | web/Overlay.tsx | allow
+const s = { backdropFilter: "blur(2px)" };
+=== ui-glass allow: tailwind scrim blur | web/Overlay.tsx | allow
+<div className="fixed inset-0 bg-black/40 backdrop-blur-[2px]" />
+=== ui-glass deny: tailwind sm surface | web/Card.tsx | deny:ui-glass
+<div className="bg-white/60 backdrop-blur-sm" />
+=== ui-side-stripe allow: blockquote css | web/a.css | allow
+blockquote { margin: 0; border-inline-start: 3px solid var(--border); }
+=== ui-side-stripe allow: blockquote element style | web/Md.tsx | allow
+<blockquote
+    style={{
+        borderInlineStart: '3px solid var(--accent)',
+    }}
+/>

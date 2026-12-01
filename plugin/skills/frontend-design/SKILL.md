@@ -32,8 +32,11 @@ uses real content from it, never lorem ipsum or invented metrics.
   numbered markers on content that is not a sequence; stat tiles nobody reads.
 - Type: one accented word in a headline; all-caps eyebrow labels over every heading; a mono face for small labels;
   meta strings joined with middle dots; an arrow appended to every link.
-- Effects: glass and glow, gradient washes as decoration, a coloured left border as the only accent, a fade-up
-  entrance on every section.
+- Effects: glass and glow, gradient washes as decoration, gradient text, a coloured left border as the only accent,
+  overshooting (bounce, elastic) easing, a fade-up entrance on every section.
+
+`no-slop.sh` blocks the mechanical ones on write (`ui-*` rules, kit `docs/gates.md`); a design system that chose one of
+these looks lists it in `ui_allow`.
 
 ## Plan, check, build
 
