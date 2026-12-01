@@ -43,8 +43,9 @@ that commit when the batch runs as several sessions: a test an earlier session o
    batch is `[x]`; the Session Log has the batch's row; every test class the batch added, independent tests
    included, is named on its `Verify:` line, by project.md "Loop"'s check when it has one.
 4. **Independent tests.** A second subagent with the test briefing. It never saw the implementer's session, so its
-   oracle can only come from the spec. After `PASS` verify as in stage 3; after `FAIL` the failing tests are the only
-   uncommitted change. Skip it for a batch with no new behaviour (renames, moves, docs) and say why in the row.
+   oracle can only come from the spec. It is a check, not suite growth: the briefing keeps only tests whose
+   criterion no committed test asserts. After `PASS` verify as in stage 3; after `FAIL` the failing tests are the only uncommitted change. Skip it for a batch
+   with no new behaviour (renames, moves, docs) and say why in the row.
 5. **Gate and review, in parallel.** Only you run the gate (project.md "Loop"), in the background, while one
    subagent runs `kit:review <BASE>` with this spec, plus any extra reviewer project.md "Loop" names. A review with a
    P0 or P1 is `FAIL <n>`, one with neither is `PASS`, one that could not run is `BLOCKED <reason>`.
@@ -133,8 +134,12 @@ batch added. Do not read method bodies or the implementer's tests.
 - Per criterion, one test whose expected value is a literal from the criterion or rule, with inputs the criterion
   implies but its examples do not show.
 - One test that drives the batch's criteria together through one realistic flow.
+- Add them to the test class that already covers the feature, never a new class beside it; a new class only when
+  the batch's `--stat` shows none for that feature. Shared fixtures and mocks come from the project's base class.
 - Never change production code. A failing test stays failing and uncommitted: report the criterion, the expected
-  value with its source, and the actual value. Commit only passing tests.
+  value with its source, and the actual value.
+- Once every test passes, grep the committed tests for each criterion's literal (code, status, value). Delete a
+  passing test whose literal another test already asserts through the same seam; commit the rest.
 Reply in at most ten lines, ending with exactly one line: TESTS: PASS <head sha> | TESTS: FAIL <n>
 ```
 
