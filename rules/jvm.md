@@ -15,3 +15,5 @@ paths:
 - Booleans read as assertions (`isDue`, `hasRoot`), never negated; collections are plural nouns.
 - A JVM-wide singleton (`object`, static field) that loads resources names its own class's loader, never the thread
   context loader: that is a per-context web loader, dead once its context closes (test context cache, devtools).
+- A generated type (JAXB, OpenAPI, Avro) sharing a simple name with ours: rename ours with a role suffix
+  (`EncumbranceEntity`), never fully qualify in code; only JPQL `select new` keeps the full name.
