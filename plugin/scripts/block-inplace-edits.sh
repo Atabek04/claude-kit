@@ -69,8 +69,8 @@ SCRATCH_RE='(/tmp/|/scratchpad/|\$SCRATCH|/var/folders/)'
 # Only paths actually being WRITTEN. `open(p)` and `open(p,'r')` are reads and must not count,
 # or a command that reads a project file to build a scratch file looks like a project edit.
 WRITE_TARGETS=$(
-    printf '%s' "$COMMAND" | grep -oE "open\([\"'][^\"']+[\"'][[:space:]]*,[[:space:]]*[\"'][wa]" |
-        sed -E "s/^open\([\"']//; s/[\"'].*$//"
+    printf '%s' "$COMMAND" | grep -oE "open\([frbFRB]{0,2}[\"'][^\"']+[\"'][[:space:]]*,[[:space:]]*[\"'][wa]" |
+        sed -E "s/^open\([frbFRB]{0,2}[\"']//; s/[\"'].*$//"
     printf '%s' "$COMMAND" | grep -oE "(>>?|--output[= ]|-o )[[:space:]]*[\"']?[^\"'[:space:]),|]+" |
         sed -E "s/^(>>?|--output[= ]|-o )[[:space:]]*[\"']?//"
 )
@@ -79,11 +79,21 @@ WRITE_TARGETS=$(
 SED_INPLACE=$(printf '%s' "$COMMAND" |
     grep -E '(^|[|;&[:space:]])(sed|perl)([[:space:]]+-[A-Za-z]*)*[[:space:]]+-[A-Za-z]*i')
 
+# `f"{out}/x"` with `out = sys.argv[1]`: the directory is an argument, so it is scratch when every named path is.
+argv_scratch_target() {
+    local name paths
+    name=$(printf '%s' "$1" | sed -nE 's/^\{([A-Za-z_][A-Za-z0-9_]*)\}.*/\1/p')
+    [ -z "$name" ] && return 1
+    printf '%s' "$COMMAND" | grep -qE "(^|[^A-Za-z0-9_])$name[[:space:]]*=[[:space:]]*sys\.argv\[" || return 1
+    paths=$(named_paths)
+    [ -n "$paths" ] && ! printf '%s\n' "$paths" | grep -vqE "$SCRATCH_RE"
+}
+
 if [ -z "$SED_INPLACE" ] && [ -n "$WRITE_TARGETS" ] && printf '%s' "$COMMAND" | grep -qE "$SCRATCH_RE"; then
     all_scratch=1
     while IFS= read -r target; do
         [ -z "$target" ] && continue
-        printf '%s' "$target" | grep -qE "$SCRATCH_RE" || all_scratch=0
+        printf '%s' "$target" | grep -qE "$SCRATCH_RE" || argv_scratch_target "$target" || all_scratch=0
     done <<< "$WRITE_TARGETS"
     [ "$all_scratch" -eq 1 ] && exit 0
 fi

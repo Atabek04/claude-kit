@@ -412,6 +412,21 @@ run_inplace_cases() {
 from pathlib import Path
 Path('fig.py').write_text('a -> b')
 EOF" "$PROJ"
+    inplace_case allow "S=$scratch; python3 -I - \$S <<'EOF'
+import sys
+sp = sys.argv[1]
+open(f\"{sp}/seed.sql\", \"w\").write('x')
+EOF" "$PROJ"
+    inplace_case deny "python3 -I - $scratch $PROJ <<'EOF'
+import sys
+sp = sys.argv[2]
+open(f\"{sp}/existing.txt\", \"w\").write('x')
+EOF" "$PROJ"
+    inplace_case deny "S=$scratch; python3 -I - \$S <<'EOF'
+import os
+sp = os.getcwd()
+open(f\"{sp}/existing.txt\", \"w\").write('x')
+EOF" "$PROJ"
     inplace_case deny "cd $scratch && sed -i 's/a/b/' $PROJ/existing.txt" "/"
     inplace_case deny "S=$scratch; cd \"\$S\" && echo x > ../../proj/existing.txt" "$PROJ"
 }
