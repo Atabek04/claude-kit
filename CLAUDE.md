@@ -33,6 +33,9 @@ never tutorials; each line must prevent a real mistake. Where a rule belongs and
 - Scope is the requirement: an option, parameter, config key, abstraction or file needs a requirement or a second
   caller today, or it goes. A refactor that makes this change smaller or safer is in scope; a defect beside it gets
   one line in the report, unless it is the cause.
+- Switching a feature off starts with one question to its owner: will it come back? Not planned: hard-code the off
+  state (no env, no runtime switch) and log a backlog item to delete the code once traces show no caller for a few
+  releases. A runtime switch only for a planned return or a staged rollout.
 - A plan that satisfies a requirement's letter while breaking its context (an enforced boundary, another phase's
   ownership) is the easy fix. When the requirement is what is wrong, amend the document, say why, then build.
 - Prove absence: state the search and the count. "I did not find X" and "there is no X" are different claims.
