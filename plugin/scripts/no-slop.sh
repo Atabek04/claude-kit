@@ -316,7 +316,7 @@ function comment_line(kind, body,   raw, s, ls, tx) {
         if (lang == "slash" && (substr(s, 1, 1) == "/" || substr(s, 1, 1) == "!")) s = ltrim(substr(s, 2))
         if (lang == "hash") sub(/^#+[ \t]*/, "", s)
     }
-    if (raw ~ /^[-=*~_][-=*~_][-=*~_][-=*~_]/ || raw ~ /^[#\/][#\/][#\/]+[ \t]*$/) viol(nr, nr, "banner", cur)
+    if (!sections && (raw ~ /^[-=*~_][-=*~_][-=*~_][-=*~_]/ || raw ~ /^[#\/][#\/][#\/]+[ \t]*$/)) viol(nr, nr, "banner", cur)
     if (s == "") return
     if (is_directive(s)) {
         if (kind != "T") flush_runs()
@@ -491,6 +491,7 @@ BEGIN {
     ext = ENVIRON["NS_EXT"]
     todo_anchor = ENVIRON["NS_ANCHOR"]
     want_c = ENVIRON["NS_WANTC"]
+    sections = ENVIRON["NS_SECTIONS"]
     has_raw = (ext == "kt" || ext == "java" || ext == "swift" || ext == "scala")
     last_code = ""
 }
@@ -635,7 +636,9 @@ is_banned_basename() {
 
 # Scans $1 as the full text of a file named $2. Emits start<TAB>end<TAB>rule<TAB>text records.
 scan_text() {
-    local file=$1 name=$2 lang ext out
+    local file=$1 name=$2 lang ext out sections=
+    # Spring reads one application config per profile: dividers mark its sections, splitting it would scatter keys.
+    case ${name##*/} in application*.yml | application*.yaml) sections=1 ;; esac
     if is_ui_file "$name"; then
         NS_UI_ALLOW=$CFG_UI_ALLOW LC_ALL=C awk "$AWK_LIB$AWK_UI" "$file"
     fi
@@ -643,7 +646,7 @@ scan_text() {
     [ -z "$lang" ] && return 0
     ext=$(ext_of "$name")
     out=$TMP/scan.out
-    NS_LANG=$lang NS_EXT=$ext NS_ANCHOR=$CFG_ANCHOR NS_WANTC=${CFG_TICKET:+1} \
+    NS_LANG=$lang NS_EXT=$ext NS_ANCHOR=$CFG_ANCHOR NS_WANTC=${CFG_TICKET:+1} NS_SECTIONS=$sections \
         LC_ALL=C awk "$AWK_LIB$AWK_SCAN" "$file" > "$out"
     awk -F'\t' '$1 == "V" { print $2 "\t" $3 "\t" $4 "\t" $5 }' "$out"
     if [ -n "$CFG_TICKET" ] && [ "$lang" != md ]; then

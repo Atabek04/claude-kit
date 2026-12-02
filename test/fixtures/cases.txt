@@ -45,6 +45,16 @@ val a = 1
 === banner deny: dashes in yaml | ci/a.yml | deny:banner
 # ----- jobs -----
 name: x
+=== banner allow: section divider in spring application yaml | src/main/resources/application.yaml | allow
+# ------------------------------ Integrations ------------------------------
+booking:
+  iiscon:
+    read-timeout: 5s
+=== banner deny: same divider in a non-application yaml | src/main/resources/logback.yaml | deny:banner
+# ------------------------------ Integrations ------------------------------
+booking:
+  iiscon:
+    read-timeout: 5s
 === banner deny: region | src/A.kt | deny:banner
 // region Helpers
 val a = 1
