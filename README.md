@@ -19,7 +19,7 @@ Rules that a script can check are hooks. Everything else is short prose that loa
 | Build | Check | Learn |
 |---|---|---|
 | `spec` · `spec-write` · `spec-tasks` | `review` · `spec-review` | `teach` · `math-professor` |
-| `tdd` · `test-design` · `debug` · `frontend-design` · `pr-brief` · `brief` | | `self-mastery-coach` · `mentor` · `walkthrough` |
+| `tdd` · `test-design` · `debug` · `frontend-design` · `pr-brief` · `brief` · `sequence-diagram` | | `self-mastery-coach` · `mentor` · `walkthrough` |
 
 Personal settings for the learning skills live in `~/.claude/learner.md`, outside the kit.
 
