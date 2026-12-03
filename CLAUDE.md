@@ -104,6 +104,9 @@ Comments and naming: `rules/code.md`, loaded with any source or config file.
   it. A class or file used from one place that adds no abstraction gets inlined.
 - A lifecycle (status, phase, step) is one enum or sealed type, changed only through one method that rejects an
   illegal from → to; never two flags for one process, never a raw assignment from a caller.
+- A wrong value is fixed where it is set (config, secret, manifest, data, the caller), never patched in the code that
+  reads it (trim, default, retry, a special case for one key): the patch hides the source, and every sibling value
+  needs its own. A base URL is stored without a trailing `/`, and paths are appended with a leading one.
 
 ## Gates
 

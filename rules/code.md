@@ -45,6 +45,10 @@ comment.
 - **A comment must be true for a reader who never sees this diff.** No changelog ("removed", "used to", dates) and no
   investigation transcript; state the conclusion and the constraint. A timeless warning ("deliberately not X,
   because Y") stays. Never the old value or the value the line shows ("4 s, not 3", "instead of 20"): only the reason.
+- **No incident:** never retell what broke or would break (the status it answered, the malformed output, "would
+  give `//public`, which answers 401"). A trap is a rule the next editor can still break, not the bug just fixed;
+  code that only guards one bad config value goes, and the value is fixed where it is set (kit `CLAUDE.md` § Code).
+  The incident goes in the commit message. `no-slop.sh` blocks the counterfactual-plus-status shape (`incident`).
 - No scaffolding IDs (spec, ticket, batch, task): state the rule in words or drop it. No roadmap ("for now", "until X
   exists"): plans go to the backlog; the only TODO is `TODO(<backlog file>#<item>): <what>`.
 - The why behind a tuned value (timeout, pool size, limit) sits once, next to the value in config; the code that reads
