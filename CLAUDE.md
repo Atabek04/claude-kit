@@ -142,6 +142,11 @@ from the registry or GitHub releases, cited with the read date.
 
 ## Subagents
 
+- Spawn only when all hold, else work inline: the task is independent (no shared state, no back-and-forth with the
+  user mid-task); the output is a conclusion, not raw dumps (research, broad search, fresh-context review); inline
+  would take 10+ file reads or a whole-repo sweep. Never 2 agents on overlapping scope; a simple question = 0-1 agent.
+- Code is written inline, or by a worker carrying out a written spec batch (`kit:spec implement --loop`), never by an
+  ad hoc agent: it has no shared context, costs 4-7× the tokens, and the user cannot steer it.
 - The main session plans, writes briefs, reviews reports and folds fixes into the rules; workers execute. A worker
   carrying out a written spec runs on `sonnet`, pure search on `haiku`, `opus` only when the user asks for it.
 - At most 4 workers at once. Before more than 5 in total, state count, model and rough tokens (~250k each) and wait.

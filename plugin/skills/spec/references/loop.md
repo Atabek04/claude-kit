@@ -57,7 +57,8 @@ that commit when the batch runs as several sessions: a test an earlier session o
    criterion no committed test asserts. After `PASS` verify as in stage 3; after `FAIL` the failing tests are the only uncommitted change. Skip it for a batch
    with no new behaviour (renames, moves, docs) and say why in the row.
 5. **Gate and review, in parallel.** Only you run the gate (project.md "Loop"), in the background, while one
-   subagent runs `kit:review <BASE>` with this spec, plus any extra reviewer project.md "Loop" names. A review with a
+   subagent runs `kit:review <BASE>` with this spec, plus any extra reviewer project.md "Loop" names (the kit ships
+   `kit:code-reviewer`, a criteria-to-tests check of one batch). A review with a
    P0 or P1 is `FAIL <n>`, one with neither is `PASS`, one that could not run is `BLOCKED <reason>`.
    A remote gate (project.md "Gate" names CI): push the spec branch, keep its MR or PR open so the pipeline runs,
    and wait on the pipeline of that exact SHA; every job line counts, as for a local gate.
