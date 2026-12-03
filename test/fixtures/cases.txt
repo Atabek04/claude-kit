@@ -338,6 +338,12 @@ val a = 1
 - State the rule as it is now. No history, no "we changed", and no `this used to read X`.
 === changelog deny: markdown narration beside a quote | docs/NOTES.md | deny:changelog
 We removed the "legacy" flow.
+=== changelog allow: markdown quote wrapped across lines | docs/NOTES.md | allow
+- A timeless warning ("deliberately not X,
+  because Y") stays. Never the value the line shows ("4 s, not 3", "instead of 20").
+=== changelog deny: markdown narration after a wrapped quote closes | docs/NOTES.md | deny:changelog
+- A warning ("deliberately not X,
+  because Y") stays. The timeout is 5 s instead of 20 now.
 === changelog allow: markdown fenced example | docs/NOTES.md | allow
 Example of what to avoid:
 

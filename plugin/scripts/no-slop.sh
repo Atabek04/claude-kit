@@ -479,10 +479,16 @@ function do_markdown(   t, s, q) {
     }
     if (fence != "") return
     s = trim(line)
+    if (s == "") { md_open_quote = 0; return }
     # Prose that bans a phrase has to quote it; a quoted or backticked span is a citation, not narration.
     q = s
     gsub(/`[^`]*`/, "", q)
+    # A wrapped line can open inside a quote the previous line started: drop text up to its closing mark.
+    if (md_open_quote) {
+        if (index(q, "\"")) { q = substr(q, index(q, "\"") + 1); md_open_quote = 0 } else q = ""
+    }
     gsub(/"[^"]*"/, "", q)
+    if (index(q, "\"")) { q = substr(q, 1, index(q, "\"") - 1); md_open_quote = 1 }
     if (s != "" && changelog_hit(q, tolower(q), s ~ /^[>#*]/)) viol(nr, nr, "changelog", s)
 }
 
