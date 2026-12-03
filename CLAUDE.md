@@ -105,10 +105,11 @@ Comments and naming: `rules/code.md`, loaded with any source or config file.
 
 ## Gates
 
-A hook, linter or CI gate that blocks you leaves three moves: fix the code, fix the gate, or escalate. Never rephrase
-past a pattern, disable a gate, widen an ignore list without a stated reason, or regenerate a baseline over new
-violations; evasion is worse than failure because the diff looks like compliance. A false positive is a gate bug,
-fixed the same day with an allow and a deny case, and logged where that gate keeps its log.
+A hook, linter or CI gate that blocks you starts with a verdict on the gate, read from its fixtures and its
+false-positive log, and the report names it: right here → fix the code; wrong here → narrow the gate the same day,
+with an allow and a deny case and a log row; costs more than it catches → propose deleting it, with both counts.
+Unsure → escalate. Never rephrase past a pattern, disable a gate, widen an ignore list without a stated reason, or
+regenerate a baseline over new violations; evasion is worse than failure because the diff looks like compliance.
 Chain a gate and the step it guards with `&&`, never `;`: a red gate must stop the commit or push. Never pipe a gate
 into `tail`/`grep` in that chain: the pipe returns the filter's status and a red gate passes. Redirect to a file.
 The full suite runs once per change, at the gate that guards the push; an inner loop runs what the change touches.
