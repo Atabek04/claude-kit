@@ -265,6 +265,11 @@ function changelog_hit(s, ls, dated_ok) {
     return 0
 }
 
+function incident_hit(ls) {
+    if (ls !~ /(^|[ \t(,])(бы|would)([ \t.,:;)]|$)/) return 0
+    return ls ~ /(отвеча|ответ|answer|return|respond|status|статус|http)[^ \t]*[ \t:]+[45][0-9][0-9]([^0-9]|$)/
+}
+
 function roadmap_hit(ls,   rest, p, win) {
     if (ls ~ /(^|[^a-z0-9_])for now([^a-z0-9_]|$)/) return 1
     if (ls ~ /(^|[^a-z0-9_])for the time being([^a-z0-9_]|$)/) return 1
@@ -334,6 +339,7 @@ function comment_line(kind, body,   raw, s, ls, tx) {
     if (todo_bad(s)) viol(nr, nr, "todo-anchor", cur)
     if (changelog_hit(s, ls, 1)) viol(nr, nr, "changelog", cur)
     if (roadmap_hit(ls)) viol(nr, nr, "roadmap", cur)
+    if (incident_hit(ls)) viol(nr, nr, "incident", cur)
     if (kind == "L" && code_like(s)) viol(nr, nr, "commented-out-code", cur)
     if (kind != "T" && chars_of(line) > 120 && s ~ /[ \t]/) viol(nr, nr, "width", cur)
 
@@ -535,6 +541,7 @@ hint_for() {
         width) echo "Wrap the comment at 120 characters or shorten it." ;;
         changelog) echo "A comment must be true for a reader who never sees this diff. What changed goes in the commit message." ;;
         roadmap) echo "Delete the comment or state the constraint timelessly. Plans belong in the backlog." ;;
+        incident) echo "Do not retell the failure the code guards against. Fix the bad value where it is set and delete the guard, or state the constraint the input must meet. The incident goes in the commit message." ;;
         commented-out-code) echo "Delete commented-out code; git keeps it." ;;
         ticket-id) echo "Ticket ids mean nothing to the next reader: keep the sentence, delete the id." ;;
         go-package-doc) echo "A Go package comment is one line." ;;

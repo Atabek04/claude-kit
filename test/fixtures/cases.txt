@@ -379,6 +379,17 @@ val a = 1
 === roadmap deny: time being | src/A.kt | deny:roadmap
 // for the time being this is a stub
 val a = 1
+=== incident deny: ru counterfactual status | src/A.java | deny:incident
+/** Слэш в конце значения дал бы в ссылке `//public`, а такой путь отвечает 401. */
+private String baseUrl;
+=== incident deny: en counterfactual status | src/A.kt | deny:incident
+// a trailing slash would make the upstream return 401
+val a = 1
+=== incident allow | src/A.kt | allow
+// ИИС ЦОН отвечает 404, когда попыток нет.
+// Без блокировки два потока записали бы одно место.
+// Otherwise the retry would wait 500 ms per attempt.
+val a = 1
 === roadmap allow | src/A.kt | allow
 // Wait until it finishes; the lock is held meanwhile.
 // Uses the temp directory for scratch files.

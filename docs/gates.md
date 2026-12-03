@@ -46,7 +46,7 @@ A run-cap violation counts when its run contains an added line.
 ### Rules
 
 `step-narration`, `banner`, `section-label`, `signature-echo`, `todo-anchor`, `run-cap` (3 lines of `//` `#` `--`, 3 in a
-block or docstring, delimiter-only lines not counted), `width` (120 characters), `changelog`, `roadmap`, `commented-out-code`, `ticket-id`
+block or docstring, delimiter-only lines not counted), `width` (120 characters), `changelog`, `roadmap`, `incident` (`бы`/`would` plus an HTTP status), `commented-out-code`, `ticket-id`
 (config only), `go-package-doc`, `banned-name`. Markdown runs only `changelog`. Spring `application*.y(a)ml` may
 carry divider lines between sections; other yaml may not. `hint_for` in the script gives the fix for each.
 
