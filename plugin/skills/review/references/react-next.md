@@ -24,6 +24,16 @@ Candidates only: each must pass the SKILL.md gates. Naming is `rules/typescript.
 - A form submittable twice while pending; server errors shown only as a toast instead of on the field.
 - Memoization the project's compiler already does, added with no measurement.
 
+## React Compiler (when the project enables it; its `react-hooks/*` lint rules fail CI)
+
+- `set-state-in-effect`: a synchronous `setState` in a `useEffect` body; derive the value, use
+  `useSyncExternalStore`, or remount with `key` (a modal rendered as `{open && <Modal/>}` resets on close).
+- `purity`: `Date.now()` or `Math.random()` during render.
+- `preserve-manual-memoization`: a `useMemo` or `useCallback` whose deps differ from the inferred ones; drop it.
+- `immutability`: a callback that reads a `const` declared later in the component.
+- `incompatible-library`: React Hook Form `watch()`; use `useWatch({ control, name })`.
+- A ternary used as a statement (`cond ? a() : b()` on its own line): `if`/`else`.
+
 ## Accessibility
 
 - `<div onClick>` or `role="button"` where `<button>` belongs; a custom modal without focus trap and return.

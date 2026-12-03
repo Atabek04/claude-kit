@@ -38,7 +38,8 @@ already states is never copied in; name it in one clause if the reader needs to 
 - **A rule is stated once.** Stories and traps cite `BR-n`; they never restate it.
 - **Criteria are testable without judgement:** a stored value, a row count, a status code, a rendered element.
   "Works correctly", "appropriate", "as needed" and "etc." are not criteria. Name the expected value itself (`104%`,
-  `409`, three rows): tests take their oracle from the criterion, never from the code.
+  `409`, three rows): tests take their oracle from the criterion, never from the code. The rest of the criteria
+  rules: `rules/writing.md` § Acceptance criteria.
 - **An example value is derived from the rules and the code it describes,** never copied from a mock or a design.
 - **Defaults are decided, not asked.** Thresholds, caps, retries and timeouts get a number in a rule.
   `## Open questions` holds only what needs the owner and is omitted when empty.

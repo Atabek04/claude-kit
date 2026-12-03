@@ -36,9 +36,14 @@ asks for `EXPLAIN (ANALYZE, BUFFERS)` on realistic row counts (inside `BEGIN; â€
     `lock_timeout` and a retrying runner.
 - A drop or rename of a column or table that the previous release still reads or writes (expand/contract).
 - An edited migration that has already run anywhere it matters (follow the project's rule on what counts).
+- A migration version at or below one already on the target branch or an open branch: versions are global, assigned
+  at merge, and Flyway refuses an older one once a newer one ran. `outOfOrder` or `ignoreMigrationPatterns` in a
+  deployed environment hides that gap instead of fixing it.
 
 ## Queries
 
+- A native query binding `Instant`, `LocalDateTime` or `LocalTime`: the JVM zone shifts the value, and a test that
+  reads it back through the same binding cannot see it.
 - String concatenation or interpolation into SQL; `ORDER BY` from request input without an allow-list.
 - An unbounded query on a growing table; deep `OFFSET` (keyset: `ORDER BY (sort, unique)` and a row-value
   predicate `(a, b) < (?, ?)`); any `LIMIT`/`OFFSET` without an `ORDER BY` that gives a unique order.

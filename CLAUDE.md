@@ -89,10 +89,13 @@ kept-vs-dropped table of equal rows, three paragraphs and a sources section.
   decided, argued, and listed as an assumption the owner can correct. A mock-up typo is a note, not a question.
 - Before a change narrows or drops what an approved requirement promised, stop: quote the requirement, give the
   options with their cost, and ask its owner. A technical constraint justifies a question, never a silent change.
+- A contradiction between doc, code and the user's belief is said, never resolved silently: "Doc says X; code does Y:
+  which is intended?". A file not opened is not described; evidence that decides goes out as an assumption to confirm.
 - Every report separates what was run from what was only read or inferred; an untested claim says so.
   An artifact built from partly invented data names each invented value in its file name or caption, never only
   "prod" or "real".
-- Every schema or API change, in chat or a document, is shown per `kit:spec` `references/deltas.md`.
+- Every schema or API change, in chat or a document, is shown per `kit:spec` `references/deltas.md`; whether it
+  breaks a consumer: `rules/api-contract.md`.
 
 ## Code
 
@@ -128,6 +131,10 @@ A bulk change (a rename across files, Arabic marks `Edit` would normalise) may b
 so `git diff` shows it and `git checkout .` undoes it: commit first, make the script print the changed-file count,
 then grep that the old string is gone. The `kit` hook `block-inplace-edits.sh` enforces the clean tree, because the
 auto-mode reminder pushes scripted edits and prose loses. Never claim an edit succeeded without evidence.
+
+A file holding secrets (`.env*`, a settings `env` block, a shell rc): read key names only (`jq 'keys'`,
+`cut -d= -f1`); before an Edit, Read only the anchor line (`offset`/`limit`): a value that is read lands in the chat.
+`export` does not persist across Bash calls: a project sets `JAVA_HOME` and the like in `.claude/settings.json` `env`.
 
 Before polling, prove the probe can succeed once (right endpoint, right auth); a probe that cannot pass wastes the wait.
 

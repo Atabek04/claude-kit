@@ -20,6 +20,9 @@ catches that a linter does not.
 - An external HTTP call inside a transaction (holds a pooled connection for network latency, unless the project
   acquires connections lazily; check before filing).
 - `@Async` self-invoked, or on the default unpooled executor; a future whose exception nobody handles.
+- A `@SchedulerLock` method with an expression body or a non-`Unit` result: ShedLock refuses a primitive result at
+  trigger time, not at startup, so the job never runs. A new job with no test that calls it through the Spring proxy
+  (integration tests usually disable schedulers).
 - `@EventListener` writing to the database when the publisher may roll back: `@TransactionalEventListener`.
 - Mutable state on a singleton bean without synchronisation; check-then-act without a unique constraint or lock.
 - A cause dropped on rethrow; per-controller `try/catch` instead of one `@ControllerAdvice`.

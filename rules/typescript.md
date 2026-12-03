@@ -15,3 +15,16 @@ paths:
 - A shared UI control owns its width: segmented controls, toggles, chips and buttons size to their content in any
   parent; only text inputs, selects and textareas stretch to the field. A call site wrapping it to stop the stretch
   means the primitive is wrong: fix it there.
+
+## UI behaviour
+
+- One fact, one surface: a state is announced in one place, never a banner, a chip and a toast at once. A persistent
+  condition (offline, outage) is a banner or chip bound to the state; a one-off outcome (saved) is a toast.
+- A variant of an existing component is a prop, never a copy; two solutions for one job become one, never three.
+- The main result is open on arrival: a single result is expanded, so is the first of several; collapse is for
+  history and noise.
+- A card states its status once: two chips that restate each other become one whose colour carries the second fact.
+- A field keeps its label above it; a placeholder only says what the label cannot (which inputs a search accepts),
+  and format rules go in the validation message.
+- One copy key per concept, reused: two keys with near-identical text mean two surfaces that should be one.
+- A reset button only for a filter bar of 3+ filters or a complex one (date range, multi-select, free text).

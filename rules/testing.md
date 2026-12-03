@@ -36,3 +36,21 @@ else's test; never write them, and name them when you find them. A project's own
   bean is absent, so it restates the code and fails only on a rename. Assert the behaviour the value drives.
 - **Context-splitting:** a class adds its own property override, bean override or profile to a shared integration
   base, so the suite starts one more application context for it. Put shared mocks and properties in the base class.
+- **Weak:** the test asserts only `isNotNull()`, a `2xx` or "no exception", or re-types one mapping-table row with no
+  real trigger. It verifies no behaviour.
+
+## How a test is built
+
+- One behaviour a caller relies on, named after it; one reason to fail, so the failure message names what broke.
+  Arrange, act and assert are split by blank lines, never by comments.
+- Contract values (error code, `details`, status, enum string, field name) are literals; a contract literal changes
+  only with its consumer. Incidental values (message text, timestamps, generated ids, an order the API does not
+  promise) are never asserted.
+- Reach an error through its real trigger (a full window, a stubbed upstream answering 503), never by throwing it from
+  a mock, and test every error an endpoint documents. Assert what leaves the system: response, row, audit entry,
+  event. `verify` only an outbound effect that is itself the behaviour (a push sent, a charge made once).
+- No logic in a test (loops, `if`, string building); a parameterized test lists its cases as literals. No sleep, wall
+  clock or unseeded random: a test passes in any order and at any hour.
+- Time: the test JVM runs in the production zone or pins it. A native query binds `Instant`, `LocalDateTime` and
+  `LocalTime` through the JVM zone, so a developer JVM outside UTC writes shifted values that a read through the same
+  binding hides. A test keyed to the calendar day uses times minutes from now, or skips near midnight.
