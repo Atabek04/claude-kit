@@ -4,7 +4,8 @@ set -u
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 GATE="$ROOT/plugin/scripts/no-slop.sh"
-CASES="$ROOT/test/fixtures/cases.txt"
+FIXTURES="$ROOT/test/fixtures"
+CASES="$FIXTURES/cases.txt"
 WORK=$(mktemp -d "$ROOT/test/.work.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 PROJ="$WORK/proj"
@@ -94,7 +95,13 @@ set_config() {
             ;;
         anchor) printf '%s\n' 'todo_anchor=docs/backlog/' > "$PROJ/.claude/comment-rules" ;;
         ui-allow) printf '%s\n' 'ui_allow=ui-glass ui-glow' > "$PROJ/.claude/comment-rules" ;;
-        *) rm -f "$PROJ/.claude/comment-rules" ;;
+        *)
+            if [ -n "$1" ] && [ -f "$FIXTURES/$1.rules" ]; then
+                cp "$FIXTURES/$1.rules" "$PROJ/.claude/comment-rules"
+            else
+                rm -f "$PROJ/.claude/comment-rules"
+            fi
+            ;;
     esac
 }
 

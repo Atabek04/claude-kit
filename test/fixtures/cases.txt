@@ -730,3 +730,65 @@ blockquote { margin: 0; border-inline-start: 3px solid var(--border); }
         borderInlineStart: '3px solid var(--accent)',
     }}
 />
+=== step-narration deny: numbered paren | src/A.kt | deny:step-narration
+// 1) Validate input
+val a = 1
+=== step-narration deny: numbered russian | src/A.kt | deny:step-narration
+// 2. Проверяем заявку
+val a = 1
+=== step-narration deny: russian step | src/A.kt | deny:step-narration
+// Шаг 3: сохраняем бронь
+val a = 1
+=== step-narration deny: russian first then | src/A.kt | deny:step-narration
+// сначала резервируем место, затем пишем аудит
+val a = 1
+=== step-narration allow: russian prose | src/A.kt | allow
+// Затем идёт проверка ИИС ЦОН, она отклоняет смену ЦОН.
+// 3 попытки бесплатны.
+val a = 1
+=== changelog deny: russian now | src/A.kt | deny:changelog
+// Лимит теперь задаётся правилами
+val a = 1
+=== changelog deny: russian dated removal | src/A.kt | deny:changelog
+// удалено 2026-11-03 вместе с флагом
+val a = 1
+=== changelog allow: russian word inside another | src/A.kt | allow
+// Притеперьте не слово, проверка границы
+val a = 1
+=== banned-term deny: comment | src/A.kt | deny:banned-term | strict
+// центр из клейма unit_code
+val a = 1
+=== banned-term deny: capitalised in markdown | docs/a.md | deny:banned-term | strict
+Гейт проверяет роль.
+=== banned-term deny: word start | src/A.kt | deny:banned-term | strict
+// таска закрыта
+val a = 1
+=== banned-term allow: inside a word | src/A.kt | allow | strict
+// постаскать не термин
+val a = 1
+=== banned-term allow: latin term | src/A.kt | allow | strict
+// центр из claim unit_code
+val a = 1
+=== banned-term allow: no config | src/A.kt | allow
+// центр из клейма unit_code
+val a = 1
+=== md-em-dash deny: prose | docs/a.md | deny:md-em-dash | strict
+Бронь держится 10 минут — потом истекает.
+=== md-em-dash allow: cited dash | docs/a.md | allow | strict
+Never use `—`, and never «—» either.
+=== md-em-dash allow: fence | docs/a.md | allow | strict
+```
+a — b
+```
+=== md-em-dash allow: en dash range | docs/a.md | allow | strict
+7–10 часов.
+=== md-em-dash allow: no config | docs/a.md | allow
+Бронь держится 10 минут — потом истекает.
+=== ticket-id deny: test name in code scope | src/T.kt | deny:ticket-id | strict
+fun `T-38 rejects a second hold`() {}
+=== ticket-id deny: string in code scope | src/A.kt | deny:ticket-id | strict
+val s = "see MOBILE-68"
+=== ticket-id allow: comment scope leaves strings | src/A.kt | allow | ticket
+val s = "see BR-12"
+=== ticket-id allow: code scope skips markdown | docs/a.md | allow | strict
+See MOBILE-68.

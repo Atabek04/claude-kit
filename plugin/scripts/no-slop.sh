@@ -329,8 +329,12 @@ function comment_line(kind, body,   raw, s, ls, tx) {
     }
     ls = tolower(s)
 
-    if (ls ~ /^(step[ \t]*[0-9]|(first|then|next|finally),?[ \t]+we([ \t,]|$))/ || s ~ /^[0-9]+\.[ \t]+[A-Z]/)
+    if (ls ~ /^(step[ \t]*[0-9]|(first|then|next|finally),?[ \t]+we([ \t,]|$))/ || s ~ /^[0-9]+[.)][ \t]+([A-Z]|\320[\201\220-\257])/)
         viol(nr, nr, "step-narration", cur)
+    if (s ~ /^(Ш|ш)аг[ \t]*[0-9]/ || s ~ /(^|[ \t(])(С|с)начала[ \t,].*[ \t]затем([ \t,.:;]|$)/)
+        viol(nr, nr, "step-narration", cur)
+    if (s ~ /(^|[ \t(,])(Т|т)еперь([ \t.,:;)]|$)/ || s ~ /(удален|удалён|добавлен|заменен|заменён|переименован)[^ \t]*[ \t]+20[0-9][0-9]-[0-9][0-9]/)
+        viol(nr, nr, "changelog", cur)
     if (s ~ /^#?(end)?region([ \t]+[A-Z][A-Za-z0-9 _:-]*)?$/) viol(nr, nr, "banner", cur)
     if (s ~ /^(State|Handlers|Effects|Render|Helpers|Constants|Types|Mutations|Queries|Imports|Variables|Public|Private):?$/)
         viol(nr, nr, "section-label", cur)
@@ -543,6 +547,8 @@ hint_for() {
         roadmap) echo "Delete the comment or state the constraint timelessly. Plans belong in the backlog." ;;
         incident) echo "Do not retell the failure the code guards against. Fix the bad value where it is set and delete the guard, or state the constraint the input must meet. The incident goes in the commit message." ;;
         commented-out-code) echo "Delete commented-out code; git keeps it." ;;
+        banned-term) echo "The project bans this term: write the real word or keep the Latin term, never a Cyrillic transliteration." ;;
+        md-em-dash) echo "No em dash in Markdown: a colon for label and detail, a comma for an aside, or reword." ;;
         ticket-id) echo "Ticket ids mean nothing to the next reader: keep the sentence, delete the id." ;;
         go-package-doc) echo "A Go package comment is one line." ;;
         ui-glass) echo "Glass is a default look: an opaque surface from the project's tokens. A dialog backdrop may blur." ;;
@@ -599,6 +605,14 @@ CFG_TICKET=""
 CFG_EXEMPT=""
 CFG_ANCHOR=""
 CFG_UI_ALLOW=""
+CFG_TERMS=""
+CFG_TICKET_SCOPE=""
+CFG_MD_DASH=""
+
+valid_ere() {
+    printf '' | grep -E -e "$1" > /dev/null 2>&1
+    [ $? -ne 2 ]
+}
 
 load_config() {
     local file=$1
@@ -606,12 +620,16 @@ load_config() {
     CFG_EXEMPT=$(cfg_get exempt "$file")
     CFG_ANCHOR=$(cfg_get todo_anchor "$file")
     CFG_UI_ALLOW=$(cfg_get ui_allow "$file")
-    if [ -n "$CFG_TICKET" ]; then
-        printf '' | grep -E -e "$CFG_TICKET" > /dev/null 2>&1
-        if [ $? -eq 2 ]; then
-            printf 'no-slop: ignoring invalid ticket_regex in %s\n' "$file" >&2
-            CFG_TICKET=""
-        fi
+    CFG_TERMS=$(cfg_get banned_terms "$file")
+    CFG_TICKET_SCOPE=$(cfg_get ticket_scope "$file")
+    CFG_MD_DASH=$(cfg_get md_em_dash "$file")
+    if [ -n "$CFG_TICKET" ] && ! valid_ere "$CFG_TICKET"; then
+        printf 'no-slop: ignoring invalid ticket_regex in %s\n' "$file" >&2
+        CFG_TICKET=""
+    fi
+    if [ -n "$CFG_TERMS" ] && ! valid_ere "$CFG_TERMS"; then
+        printf 'no-slop: ignoring invalid banned_terms in %s\n' "$file" >&2
+        CFG_TERMS=""
     fi
 }
 
@@ -647,6 +665,42 @@ is_banned_basename() {
     return 1
 }
 
+# Every line of $1 that grep matches becomes a $2 record; the rest are grep options and patterns.
+line_hits() {
+    local file=$1 rule=$2
+    shift 2
+    utf8_grep -n -E "$@" "$file" | LC_ALL=C awk -v rule="$rule" '{
+        p = index($0, ":"); n = substr($0, 1, p - 1); t = substr($0, p + 1)
+        gsub(/\t/, " ", t); sub(/^ +/, "", t)
+        print n "\t" n "\t" rule "\t" substr(t, 1, 160)
+    }'
+}
+
+# Case folding of Cyrillic needs a UTF-8 locale; without one grep folds Latin letters only.
+utf8_grep() {
+    local loc
+    for loc in C.UTF-8 C.utf8 en_US.UTF-8; do
+        if [ -z "$(LC_ALL=$loc locale 2>&1 > /dev/null)" ]; then
+            LC_ALL=$loc grep "$@"
+            return
+        fi
+    done
+    grep "$@"
+}
+
+# An em dash in prose outside fences; a dash quoted alone («—», "—", `—`) is a citation.
+md_dash_hits() {
+    LC_ALL=C awk '
+        { line = $0; sub(/\r$/, "", line); t = line; sub(/^[ \t]+/, "", t) }
+        t ~ /^(```|~~~)/ { if (fence == "") fence = substr(t, 1, 3); else if (substr(t, 1, 3) == fence) fence = ""; next }
+        fence != "" { next }
+        {
+            q = line
+            gsub(/\302\253\342\200\224\302\273|"\342\200\224"|`\342\200\224`/, "", q)
+            if (index(q, "\342\200\224")) print NR "\t" NR "\tmd-em-dash\t" substr(t, 1, 160)
+        }' "$1"
+}
+
 # Scans $1 as the full text of a file named $2. Emits start<TAB>end<TAB>rule<TAB>text records.
 scan_text() {
     local file=$1 name=$2 lang ext out sections=
@@ -657,12 +711,16 @@ scan_text() {
     fi
     lang=$(lang_of "$name")
     [ -z "$lang" ] && return 0
+    [ -n "$CFG_TERMS" ] && line_hits "$file" banned-term -i -e "$CFG_TERMS"
+    [ "$lang" = md ] && [ "$CFG_MD_DASH" = deny ] && md_dash_hits "$file"
     ext=$(ext_of "$name")
     out=$TMP/scan.out
     NS_LANG=$lang NS_EXT=$ext NS_ANCHOR=$CFG_ANCHOR NS_WANTC=${CFG_TICKET:+1} NS_SECTIONS=$sections \
         LC_ALL=C awk "$AWK_LIB$AWK_SCAN" "$file" > "$out"
     awk -F'\t' '$1 == "V" { print $2 "\t" $3 "\t" $4 "\t" $5 }' "$out"
-    if [ -n "$CFG_TICKET" ] && [ "$lang" != md ]; then
+    if [ -n "$CFG_TICKET" ] && [ "$lang" != md ] && [ "$CFG_TICKET_SCOPE" = all ]; then
+        line_hits "$file" ticket-id -e "$CFG_TICKET"
+    elif [ -n "$CFG_TICKET" ] && [ "$lang" != md ]; then
         awk -F'\t' '$1 == "C" { print $3 }' "$out" > "$TMP/ctext"
         awk -F'\t' '$1 == "C" { print $2 "\t" $4 }' "$out" > "$TMP/cmeta"
         LC_ALL=C grep -n -E -e "$CFG_TICKET" "$TMP/ctext" | cut -d: -f1 > "$TMP/chits"

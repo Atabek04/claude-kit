@@ -1,0 +1,5 @@
+# Fixture config: every opt-in key of no-slop.sh at once.
+ticket_regex=\b(BR|MOBILE)-[0-9]+\b|\bT-[0-9]+\b
+ticket_scope=all
+banned_terms=клейм|гейт|маппинг|(^|[^[:alpha:]])таск
+md_em_dash=deny

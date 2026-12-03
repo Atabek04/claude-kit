@@ -47,8 +47,10 @@ A run-cap violation counts when its run contains an added line.
 
 `step-narration`, `banner`, `section-label`, `signature-echo`, `todo-anchor`, `run-cap` (3 lines of `//` `#` `--`, 3 in a
 block or docstring, delimiter-only lines not counted), `width` (120 characters), `changelog`, `roadmap`, `incident` (`бы`/`would` plus an HTTP status), `commented-out-code`, `ticket-id`
-(config only), `go-package-doc`, `banned-name`. Markdown runs only `changelog`. Spring `application*.y(a)ml` may
-carry divider lines between sections; other yaml may not. `hint_for` in the script gives the fix for each.
+(config only), `go-package-doc`, `banned-name`, and from config `banned-term` and `md-em-dash`. Markdown runs
+`changelog` plus the two config rules. `step-narration` and `changelog` also catch the Russian forms (`Шаг 1`,
+`1. Проверяем`, `сначала … затем`, `теперь`, `удалено 2026-…`). Spring `application*.y(a)ml` may carry divider lines
+between sections; other yaml may not. `hint_for` in the script gives the fix for each.
 
 UI files (`tsx jsx ts js css scss html vue svelte astro`, comment lines skipped) also get the mechanical half of the
 `frontend-design` skill's defaults list: `ui-glass` (backdrop blur over 4px outside a dialog `::backdrop`), `ui-glow`
@@ -65,10 +67,18 @@ ticket_regex=\b(BR|PL)-[0-9]+\b
 exempt=docs/specs/* corpus/**
 todo_anchor=docs/backlog/
 ui_allow=ui-glass
+ticket_scope=all
+banned_terms=<ERE>
+md_em_dash=deny
 ```
 
 `exempt` globs are relative to the root; `**` means `*`. `todo_anchor` makes `TODO(docs/backlog/<file>.md#<item>): <what>`
 the only allowed form. `ui_allow` turns off the listed `ui-*` rules for a project whose design system chose that look.
+`ticket_scope=all` checks `ticket_regex` on every added code line (strings, identifiers, test names), not only
+comments; Markdown stays unchecked. `banned_terms` is matched case-insensitively on every added line of any scanned
+file, Cyrillic included under a UTF-8 locale (Latin only without one). `md_em_dash=deny` bans `—` in Markdown prose
+outside fences; a dash quoted alone (`«—»`, `"—"`, `` `—` ``) is a citation. Fixture configs live in
+`test/fixtures/<name>.rules`.
 Always exempt: any `CLAUDE.md`, and in this repo the script itself, `plugin/false-positives.md`
 and `test/fixtures/`.
 For experiments, `--config <file>` or `NO_SLOP_CONFIG` replaces the config file.
