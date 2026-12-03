@@ -155,7 +155,8 @@ from the registry or GitHub releases, cited with the read date.
 ## Git
 
 Conventional Commits, one line: a single literal `-m "..."`, no body, no `$(...)`; only an `Action:` line may follow.
-Never AI attribution. `commit-msg.sh` enforces all of it; a second point is a second commit.
+Never AI attribution. The `commit-command.sh` hook enforces all of it before `git commit` runs (subject cap:
+`commit_max_subject` in `.claude/comment-rules`); a second point is a second commit.
 - Commit as work lands, one logical chunk per commit, each green on the project's build gate; a commit touching only
   `*.md` or `docs/` skips the build, its gate is the comment hook. Push to the feature
   branch or the project's integration branch without asking, a worktree agent to its own branch; never push to a
