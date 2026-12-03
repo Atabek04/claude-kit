@@ -1,0 +1,161 @@
+/* ===========================================================================
+   UX Review report — print layout. Mutqin palette: navy / gold / cream / ink.
+   Fonts (@font-face injected by build_report.py): PT Sans (body/UI),
+   Manrope (headings), JetBrains Mono (paths/code).
+   Aesthetic bar: the owner's Structured/Sorted comparison cards — restrained,
+   dense, one-line verdicts, rating dots, ДО/ПОСЛЕ pills. Signal over decoration.
+   =========================================================================== */
+
+:root {
+  --navy: #1E3A5F;
+  --navy-light: #2A4F7A;
+  --gold: #C8A96E;
+  --gold-text: #8B7340;
+  --cream: #FAF9F5;
+  --cream-deep: #EFEBE2;
+  --card: #FFFFFF;
+  --ink: #2B2D42;
+  --muted: #67625B;
+  --border: #E2DACE;
+  --success: #2D6A4F;
+  --success-bg: #E8F0EB;
+  --warn: #B4791B;
+  --warn-bg: #F6EDD9;
+  --error: #C0392B;
+  --error-bg: #F6E5E3;
+}
+
+@page {
+  size: A4;
+  margin: 18mm 16mm 16mm 16mm;
+  background: var(--cream);
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-family: 'PT Sans', sans-serif;
+    font-size: 8pt;
+    color: var(--muted);
+  }
+  @bottom-left {
+    content: 'Mutqin · UX Review';
+    font-family: 'PT Sans', sans-serif;
+    font-size: 8pt;
+    color: var(--muted);
+  }
+}
+@page cover { @bottom-right { content: none; } @bottom-left { content: none; } }
+
+html { background: var(--cream); }
+body {
+  font-family: 'PT Sans', sans-serif;
+  font-size: 10pt;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* ---------- headings ---------- */
+h1, h2, h3 { font-family: 'Manrope', 'PT Sans', sans-serif; color: var(--navy); line-height: 1.2; break-after: avoid; }
+h1 { font-size: 21pt; font-weight: 800; margin: 0 0 0.3em; letter-spacing: -0.01em; }
+h2 { font-size: 14pt; font-weight: 800; margin: 1.4em 0 0.5em; padding-bottom: 0.25em; border-bottom: 2px solid var(--border); }
+h3 { font-size: 11pt; font-weight: 700; color: var(--gold-text); margin: 1em 0 0.3em; }
+
+p { margin: 0 0 0.6em; }
+strong { font-weight: 700; }
+em { font-style: italic; color: var(--muted); }
+a { color: var(--navy); text-decoration: none; }
+hr { border: none; border-top: 1px solid var(--border); margin: 1.4em 0; }
+code { font-family: 'JetBrains Mono', monospace; font-size: 8.6pt; background: var(--cream-deep); padding: 1px 4px; border-radius: 4px; color: var(--navy); }
+
+ul, ol { margin: 0 0 0.6em; padding-inline-start: 1.1em; }
+li { margin: 0.15em 0; }
+
+/* ---------- cover / summary page ---------- */
+.cover { break-after: page; padding-top: 6mm; }
+.cover .eyebrow { font-family: 'PT Sans'; font-size: 9pt; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-text); margin: 0 0 4mm; }
+.cover h1 { font-size: 30pt; }
+.cover .subtitle { font-size: 12pt; color: var(--muted); margin: 0 0 8mm; }
+.cover .verdict {
+  background: var(--navy); color: var(--cream);
+  border-radius: 14px; padding: 7mm 8mm; margin: 6mm 0;
+  font-size: 12.5pt; line-height: 1.45; font-weight: 700;
+}
+.cover .verdict .label { display: block; font-size: 8.5pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 2mm; }
+
+/* stat row on the cover — flat editorial (hairline on top, label over number, no boxes) */
+.statrow { display: flex; gap: 8mm; margin: 7mm 0; padding-top: 4mm; border-top: 1px solid var(--border); }
+.stat { flex: 1; }
+.stat .cap { font-size: 7.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 2mm; }
+.stat .num { font-family: 'Manrope'; font-weight: 800; font-size: 24pt; color: var(--navy); line-height: 1; }
+
+/* two-column utility (pros/cons, before-problems / after-state) */
+.cols { column-count: 2; column-gap: 8mm; margin: 4mm 0; }
+.cols > * { break-inside: avoid; }
+
+/* evidence gallery — every reviewed page × viewport × state, thumbnailed for the owner to scan 100% */
+.gallery { display: flex; flex-wrap: wrap; gap: 5mm; margin: 4mm 0; }
+.gallery figure { width: calc((100% - 10mm) / 3); margin: 0; break-inside: avoid; }
+.gallery img { width: 100%; max-height: 62mm; object-fit: contain; object-position: top; background: var(--card); }
+.gallery figcaption { font-size: 7.5pt; color: var(--muted); margin-top: 1mm; line-height: 1.3; }
+
+/* ---------- rating dots (severity / density, Structured-card style) ---------- */
+.dots { font-size: 10pt; letter-spacing: 1px; color: var(--gold); white-space: nowrap; }
+.dots .off { color: var(--border); }
+
+/* ---------- finding card ---------- */
+.finding { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 6mm 6mm 5mm; margin: 5mm 0; break-inside: avoid; box-shadow: 0 1px 3px rgba(30,58,95,0.05); }
+
+/* pass/fail marks — NO emoji (the report obeys its own no-emoji rule) */
+.ok { color: var(--success); font-weight: 800; }
+.bad { color: var(--error); font-weight: 800; }
+.finding .head { display: flex; align-items: center; gap: 3mm; margin-bottom: 3mm; }
+.finding .sev { font-family: 'Manrope'; font-weight: 800; font-size: 8pt; letter-spacing: 0.05em; padding: 2px 8px; border-radius: 999px; color: #fff; }
+.sev-p0 { background: var(--error); }
+.sev-p1 { background: var(--warn); }
+.sev-p2 { background: var(--muted); }
+.finding .title { font-family: 'Manrope'; font-weight: 800; font-size: 12pt; color: var(--navy); margin: 0; flex: 1; }
+
+/* per-finding outcome pill (result PDF) */
+.status { font-family: 'Manrope'; font-weight: 800; font-size: 7.5pt; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.status-fixed { background: var(--success-bg); color: var(--success); }
+.status-skip { background: var(--cream-deep); color: var(--muted); }
+.status-block { background: var(--error-bg); color: var(--error); }
+.status-todo { background: var(--warn-bg); color: var(--warn); }
+.finding .meta { font-size: 8.5pt; color: var(--muted); margin: 0 0 3mm; }
+.finding .meta code { background: transparent; padding: 0; color: var(--gold-text); }
+
+/* ---------- ДО / ПОСЛЕ compare grid ---------- */
+.compare { display: flex; gap: 5mm; margin: 4mm 0; break-inside: avoid; }
+.compare figure { flex: 1; margin: 0; }
+.pill { display: inline-block; font-family: 'Manrope'; font-weight: 800; font-size: 8pt; letter-spacing: 0.08em; padding: 2px 10px; border-radius: 999px; margin-bottom: 2mm; }
+.pill-before { background: var(--error-bg); color: var(--error); }
+.pill-after { background: var(--success-bg); color: var(--success); }
+.compare .caption { font-size: 8pt; color: var(--muted); margin-top: 1.5mm; line-height: 1.35; }
+
+/* framed screenshots — capped so they never dominate the page */
+figure.shot, .compare figure { break-inside: avoid; }
+figure.shot { margin: 4mm 0; }
+img { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+.compare img { width: 100%; max-height: 78mm; object-fit: contain; object-position: top; }
+figure.shot img { max-height: 90mm; display: block; margin: 0 auto; }
+figcaption, .caption { font-size: 8pt; color: var(--muted); margin-top: 1.5mm; }
+
+/* short, typeable image ref badge (G1 / S2 / C3) — owner cites a shot by name */
+.ref { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 7pt;
+       font-weight: 700; letter-spacing: 0.02em; color: var(--navy); background: var(--cream-deep);
+       border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; margin-inline-end: 5px; }
+
+/* ---------- callouts ---------- */
+.callout { border-radius: 10px; padding: 4mm 5mm; margin: 4mm 0; border-inline-start: 3px solid var(--gold); background: var(--cream-deep); break-inside: avoid; }
+.callout-note { border-color: var(--navy); }
+.callout-tip { border-color: var(--success); background: var(--success-bg); }
+.callout-warning { border-color: var(--warn); background: var(--warn-bg); }
+.callout-title { font-family: 'Manrope'; font-weight: 800; font-size: 8.5pt; letter-spacing: 0.04em; text-transform: uppercase; color: var(--navy); margin-bottom: 1.5mm; }
+.callout-body p:last-child { margin-bottom: 0; }
+
+/* quote */
+blockquote { margin: 3mm 0; padding: 2mm 5mm; border-inline-start: 3px solid var(--border); color: var(--muted); font-style: italic; }
+
+/* ---------- tables (checklist etc.) ---------- */
+table { width: 100%; border-collapse: collapse; margin: 3mm 0; font-size: 9pt; break-inside: avoid; }
+th { font-family: 'Manrope'; font-weight: 800; font-size: 8pt; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 2mm 3mm; border-bottom: 2px solid var(--border); }
+td { padding: 2mm 3mm; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
