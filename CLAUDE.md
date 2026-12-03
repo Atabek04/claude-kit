@@ -59,10 +59,8 @@ never tutorials; each line must prevent a real mistake. Where a rule belongs and
   state word and what it is for in plain words; one-line sub-bullets for where it lives (prod tag, test, branch,
   worktree, nowhere), each action left with its owner, the blocker. Name a code, label or file by what it does and
   which task it serves ("the holiday reason label in the Excel report, task 44"), never bare; no prose per task.
-- An implementation plan in chat is ≤12 lines, one line per point, in this order: problem (who is hurt now) →
-  business rule in plain words → now → after → changes per service, schema in plain words ("booking gets the payment
-  id") → API: every new or changed endpoint or field, additive or breaking → open questions. No class names, steps or
-  tests unless asked.
+- An implementation plan in chat is a `kit:spec sketch`; every schema or API change anywhere is shown per its
+  `references/deltas.md`.
 - Suggest a next step only when it changes the user's next move, and name the trigger it waits for; no menus.
 
 ## Code

@@ -1,7 +1,7 @@
 ---
 name: spec
-description: "Spec-driven development: spec.md (requirements and design in one file) → review → tasks.md → review → implement one batch per session, or every batch with --loop. Routes create, review, preview, tasks, implement, status and list. Use proactively, even unasked, when new functionality spans more than one session or touches schema, API or several modules: \"plan this feature\", \"add a feature\", \"break into tasks\", \"/kit:spec implement\". A change one session can finish goes to kit:tdd."
-argument-hint: "create|review|preview|tasks|implement|status|list [name] [B<N>|T<N>|--loop]"
+description: "Spec-driven development: spec.md (requirements and design in one file) → review → tasks.md → review → implement one batch per session, or every batch with --loop. Routes sketch, create, review, preview, tasks, implement, status and list. sketch is the plan in chat before any file: \"plan this\", \"how would we build X\", \"what would change\". Use proactively, even unasked, when new functionality spans more than one session or touches schema, API or several modules: \"plan this feature\", \"add a feature\", \"break into tasks\", \"/kit:spec implement\". A change one session can finish goes to kit:tdd."
+argument-hint: "sketch|create|review|preview|tasks|implement|status|list [name] [B<N>|T<N>|--loop]"
 ---
 
 # Spec
@@ -9,7 +9,7 @@ argument-hint: "create|review|preview|tasks|implement|status|list [name] [B<N>|T
 **First read `.claude/spec/project.md` at the repo root** (`git rev-parse --show-toplevel`). "project.md X" below means
 its section X. If the file is missing, stop: offer to create it from
 [references/project-template.md](references/project-template.md), filled from the repo's `CLAUDE.md` and docs, and do
-nothing else until the user agrees.
+nothing else until the user agrees. `sketch` needs no project.md.
 
 A spec is `spec.md` and `tasks.md` in the directory project.md "Paths" names. `spec.md` carries two markers:
 line 1 `<!-- reviewed: <sha> -->` (the review seal, written by `kit:spec-review`) and, when project.md "Approval"
@@ -19,6 +19,7 @@ requires it, line 2 `<!-- approved: <YYYY-MM-DD> -->`, written only after the ap
 
 | `$ARGUMENTS` | Does |
 |---|---|
+| `sketch "<description>"` | the plan in one chat message, no file: [references/sketch.md](references/sketch.md) |
 | `create <name> "<description>"` | `kit:spec-write` → `spec.md`, then `kit:spec-review` on it |
 | `review <name>` | `kit:spec-review` on the first unsealed file |
 | `preview <name>` | `[UI]` specs only: project.md "UI design" |
@@ -28,7 +29,7 @@ requires it, line 2 `<!-- approved: <YYYY-MM-DD> -->`, written only after the ap
 | `implement <name> --loop` | every remaining batch, then one landing: [references/loop.md](references/loop.md) |
 | `status <name>` / `list` | which files exist, sealed or not, approved or not, `n/m` criteria ticked, the next command |
 
-**Order:** create → review → approval (when project.md "Approval" requires it) → UI design (when any story is `[UI]`)
+**Order:** sketch (optional) → create → review → approval (when project.md "Approval" requires it) → UI design (when any story is `[UI]`)
 → tasks → review → implement. A missing step is named with its command; it is never skipped.
 
 ## One batch
