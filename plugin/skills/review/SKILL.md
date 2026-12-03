@@ -74,8 +74,8 @@ findings in the shape below, under 400 words, ending `FINDINGS: <n>`.
   Generality, Message Chains, Middle Man, Refused Bequest. Plus a forked utility where one exists, a one-caller class
   adding no abstraction, and:
   - **Comments:** only a non-obvious why, contract or trap; none that restate the code or a name, narrate steps, name
-    a ticket, or claim what the code does not check; two lines at most; true without the diff (kit `CLAUDE.md`
-    § Code owns the rules).
+    a ticket, or claim what the code does not check; two lines at most; true without the diff (kit
+    `rules/code.md` owns the rules).
   - **Improvement lane:** boilerplate, copy-paste or an over-commented method is raised even when no rule names it, as
     a non-blocking suggestion with the concrete simpler form, per [value-vs-cost.md](references/value-vs-cost.md).
 - **Spec:** a requirement or criterion missing or partial; behaviour nobody asked for; a criterion that looks done but

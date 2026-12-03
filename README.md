@@ -9,7 +9,7 @@ Rules that a script can check are hooks. Everything else is short prose that loa
 | | Loads | Contents |
 |---|---|---|
 | [`CLAUDE.md`](CLAUDE.md) | every session | principles for all projects |
-| [`rules/`](rules) | when a matching file is touched | `jvm` · `go` · `python` · `typescript` · `testing` · `docs` · `instructions` · `hand-typed` |
+| [`rules/`](rules) | when a matching file is touched | `code` · `jvm` · `go` · `python` · `typescript` · `testing` · `docs` · `instructions` · `hand-typed` |
 | [`plugin/skills/`](plugin/skills) | on `/kit:<name>` or a matching request | below |
 | [`plugin/hooks/`](plugin/hooks/hooks.json) | every tool call | comment, naming and UI-default gate, scripted-edit gate, startup sync |
 | [`hygiene/`](hygiene/action.yml) | CI | the no-slop gate on PR diffs or the whole tree |
