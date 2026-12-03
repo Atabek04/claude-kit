@@ -99,4 +99,23 @@ run_install_cases() {
     mkdir -p "$h/.claude/rules/kit"
     run_install
     assert_has "install: a real rules/kit directory is not replaced" "$INSTALL_OUT" "is not a symlink"
+
+    install_fixture
+    run_install
+    mkdir -p "$h/claude-kit/plugin/skills/spec" "$h/.claude/skills/spec" "$h/.claude/skills/mine"
+    printf 'stale\n' > "$h/.claude/skills/spec/SKILL.md"
+    jq '.hooks.PreToolUse = [{matcher: "Write|Edit", hooks: [{type: "command", command: "bash ~/.claude/skills/spec/hooks/lock-tests.sh"}]},
+        {matcher: "Bash", hooks: [{type: "command", command: "keep-me.sh"}]}]' "$h/.claude/settings.json" > "$t/s.json"
+    mv "$t/s.json" "$h/.claude/settings.json"
+    run_install --check
+    assert_has "install --check: names a shadowing skill as todo" "$INSTALL_OUT" "it shadows kit:spec"
+    assert_has "install --check: names the personal lock hook as todo" "$INSTALL_OUT" "todo  remove the personal lock-tests.sh hook"
+    run_install
+    if [ ! -e "$h/.claude/skills/spec" ] && [ -f "$h"/.claude/skills-shadowed/spec-*/SKILL.md ]; then
+        ok "install: moves a shadowing skill aside"
+    else
+        bad "install: moves a shadowing skill aside" "still at $h/.claude/skills/spec or not in skills-shadowed"
+    fi
+    if [ -d "$h/.claude/skills/mine" ]; then ok "install: keeps a personal skill with its own name"; else bad "install: keeps a personal skill with its own name" "mine was moved"; fi
+    assert_eq "install: drops only the personal lock hook" "keep-me.sh" "$(jq -r '[.hooks.PreToolUse[].hooks[].command] | join(",")' "$h/.claude/settings.json")"
 }

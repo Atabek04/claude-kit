@@ -141,6 +141,12 @@ run_sync_kit_cases() {
     run_sync "$s/absent"
     assert_has "sync-kit: missing clone is reported" "$SYNC_OUT" "clone is missing"
     assert_eq "sync-kit: missing clone still exits 0" "0" "$SYNC_STATUS"
+
+    sync_fixture
+    mkdir -p "$s/kit/plugin/skills/spec" "$s/home/.claude/skills/spec" "$s/home/.claude/skills/mine"
+    run_sync
+    assert_has "sync-kit: a personal skill shadowing a kit skill is reported" "$SYNC_OUT" "shadow kit skills: spec"
+    assert_lacks "sync-kit: a personal skill with its own name is not reported" "$SYNC_OUT" "mine"
 }
 
 run_sync_kit_timeout_case() {

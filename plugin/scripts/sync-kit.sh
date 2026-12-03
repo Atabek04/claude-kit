@@ -108,6 +108,14 @@ check_plugin() {
     note "the installed kit plugin is ${installed:0:7}, the clone's plugin/ differs at ${head:0:7}; run 'claude plugin update kit@claude-kit' and restart, or new skills stay unavailable"
 }
 
+check_shadowed() {
+    local skill names=""
+    for skill in "$KIT"/plugin/skills/*/; do
+        [ -e "$CLAUDE_DIR/skills/$(basename "$skill")" ] && names="$names $(basename "$skill")"
+    done
+    [ -n "$names" ] && note "personal skills shadow kit skills:$names; run $KIT/install.sh to move them aside"
+}
+
 emit() {
     [ -z "$NOTES" ] && return
     if command -v jq > /dev/null 2>&1; then
@@ -122,5 +130,6 @@ check_clone
 check_checkpoint
 check_wiring
 check_plugin
+check_shadowed
 emit
 exit 0

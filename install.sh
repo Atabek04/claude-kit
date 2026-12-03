@@ -257,6 +257,51 @@ step_shell() {
     changed "removed the bulk-edit source line from $ZSHRC"
 }
 
+# A personal skill with a kit skill's name loads beside it and drifts; moved aside, never deleted, it can be diffed.
+step_shadowed_skills() {
+    local skill name aside found=0
+    echo "Shadowed skills"
+    [ -d "$KIT/plugin/skills" ] || return
+    for skill in "$KIT"/plugin/skills/*/; do
+        name=$(basename "$skill")
+        [ -e "$CLAUDE_DIR/skills/$name" ] || continue
+        found=1
+        needs "move $CLAUDE_DIR/skills/$name aside: it shadows kit:$name" || continue
+        aside="$CLAUDE_DIR/skills-shadowed/$name-$(date +%Y%m%d%H%M%S)"
+        mkdir -p "$CLAUDE_DIR/skills-shadowed"
+        mv "$CLAUDE_DIR/skills/$name" "$aside"
+        changed "moved $CLAUDE_DIR/skills/$name to $aside; diff it against kit:$name, then delete it"
+    done
+    [ "$found" -eq 0 ] && ok "no personal skill shadows a kit skill"
+}
+
+# The test lock used to run from a personal spec skill; the plugin registers it now.
+step_old_lock_hook() {
+    local settings="$CLAUDE_DIR/settings.json" tmp filter
+    filter='.hooks.PreToolUse |= (map(.hooks |= map(select((.command // "") | contains("skills/spec/hooks/lock-tests.sh") | not)))
+        | map(select(.hooks | length > 0)))'
+    echo "Old test-lock hook"
+    if [ ! -f "$settings" ] || ! jq -e '.hooks.PreToolUse' "$settings" > /dev/null 2>&1; then
+        ok "no PreToolUse hooks in $settings"
+        return
+    fi
+    if ! jq -e 'any(.hooks.PreToolUse[].hooks[]?; (.command // "") | contains("skills/spec/hooks/lock-tests.sh"))' \
+        "$settings" > /dev/null 2>&1; then
+        ok "$settings has no personal lock-tests.sh hook"
+        return
+    fi
+    needs "remove the personal lock-tests.sh hook from $settings (the kit plugin runs it)" || return
+    tmp=$(umask 077 && mktemp "$settings.XXXXXX")
+    if jq "$filter" "$settings" > "$tmp" && jq -e . "$tmp" > /dev/null 2>&1; then
+        chmod 600 "$tmp"
+        mv "$tmp" "$settings"
+        changed "removed the personal lock-tests.sh hook from $settings"
+    else
+        rm -f "$tmp"
+        fail "could not update $settings; remove the lock-tests.sh hook by hand"
+    fi
+}
+
 step_github_auth() {
     echo "GitHub access"
     if ! command -v gh > /dev/null 2>&1; then
@@ -280,6 +325,8 @@ main() {
     step_plugin
     step_auto_update
     step_shell
+    step_shadowed_skills
+    step_old_lock_hook
     step_github_auth
     echo
     if [ "$CHECK" -eq 1 ]; then
