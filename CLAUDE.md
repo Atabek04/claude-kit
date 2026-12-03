@@ -78,6 +78,8 @@ kept-vs-dropped table of equal rows, three paragraphs and a sources section.
   parameter to, calls back) is built from that service's current code, cited `file:line`, never from our docs,
   comments or DTO names; a contradiction fixes the doc too.
   What a field means comes from the code of every service that writes it, not the one that reads it.
+  What a stage runs comes from the stage (call its API, read its deployed tag), never a branch name: repos often
+  deploy by tag from any branch, so `test` or `main` can lag behind what is live.
 - "Rule X binds us" (law, contract, policy) quotes the clauses that put our case in scope (definitions, closed lists,
   exclusions), never the duty clause alone: a definition list can take the case out.
 - Before a question goes to anyone (user, analyst, designer, a ticket or backlog), call the endpoint or read the code
