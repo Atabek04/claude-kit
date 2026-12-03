@@ -16,6 +16,17 @@ paths:
   parent; only text inputs, selects and textareas stretch to the field. A call site wrapping it to stop the stretch
   means the primitive is wrong: fix it there.
 
+## React Compiler
+
+When the project enables it, its `react-hooks/*` lint rules fail CI; write code that passes them from the start.
+- `set-state-in-effect`: no synchronous `setState` in a `useEffect` body; derive the value, use
+  `useSyncExternalStore`, or remount with `key` (a modal rendered as `{open && <Modal/>}` resets on close).
+- `purity`: no `Date.now()` or `Math.random()` during render; time-dependent state lives in a keyed child.
+- `preserve-manual-memoization`: no `useMemo` or `useCallback` without a measured reason; the compiler memoizes.
+- `immutability`: a callback never reads a `const` declared later in the component.
+- `incompatible-library`: React Hook Form `useWatch({ control, name })`, never `watch()`.
+- No ternary used as a statement (`cond ? a() : b()` on its own line): `if`/`else`.
+
 ## UI behaviour
 
 - One fact, one surface: a state is announced in one place, never a banner, a chip and a toast at once. A persistent

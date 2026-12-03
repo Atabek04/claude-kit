@@ -42,6 +42,8 @@ Write Kotlin, not Java in Kotlin syntax:
   hand-writes a constructor, accessor or logger field that Lombok generates.
 - One `@RestControllerAdvice` maps every exception to the error body (`rules/api-errors.md`), the security entry
   point's 401 and 403 included. Log once, before the throw, never again in the handler.
+- No external call (HTTP, SOAP, a broker publish that waits) inside a `@Transactional` block: read in one transaction,
+  close it, call, write the result in a new one. A held transaction pins a pool connection for the call's latency.
 - Logs carry ids, statuses and counts: never a password, token, personal data (national id, phone, name, document
   number), a SOAP body or a whole DTO. A correlation id goes in MDC.
 - Every dependency version sits in a pom `<properties>` entry, never inline.
