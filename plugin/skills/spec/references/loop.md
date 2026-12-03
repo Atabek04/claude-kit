@@ -27,6 +27,13 @@ Stop and name the missing step if any fails:
 - A `[UI]` spec has `## Chosen design` filled.
 - You are in the spec's worktree on its branch, `git status --porcelain` is empty, and its dependencies are installed.
 - The session can edit, build, test and commit without a permission prompt; the first prompt stalls an unwatched loop.
+- Pre-flight answered: one message listed every blocker and open question for all remaining batches (approvals such
+  as a breaking contract or a changed test assertion, missing access or remotes, spec ambiguity, external writes the
+  user must allow: remote, MR, ticket text), and the user answered each.
+
+After pre-flight the loop runs to the end without check-ins: routine choices are decided and stated in the MR. It
+stops mid-run only for what pre-flight could not foresee: a new breaking contract, the gate red twice, or a spec
+contradiction found in code.
 
 ## Stages, per batch
 

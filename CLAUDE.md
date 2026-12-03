@@ -138,8 +138,7 @@ from the registry or GitHub releases, cited with the read date.
 ## Subagents
 
 - The main session plans, writes briefs, reviews reports and folds fixes into the rules; workers execute. A worker
-  carrying out a written spec runs on `sonnet`, pure search on `haiku`, `opus` only for an open design question
-  (say why in the description).
+  carrying out a written spec runs on `sonnet`, pure search on `haiku`, `opus` only when the user asks for it.
 - At most 4 workers at once. Before more than 5 in total, state count, model and rough tokens (~250k each) and wait.
 - Every brief and new-session prompt follows `kit:brief`. Gaps a worker reports are fixed in the brief, not by the
   worker.
