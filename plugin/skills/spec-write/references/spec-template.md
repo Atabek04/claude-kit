@@ -41,7 +41,7 @@ route). Two to four sentences.> **Done when:** <a measurable outcome>.
 | Endpoint, new | `POST /<path>` | <auth, body, response, one line> |
 | Column, new | `<table>.<column>` | <type, default, constraint, why> |
 
-<DDL and request/response JSON for the new rows above, one fenced block each.>
+<A block per row above, shaped per kit:spec references/deltas.md.>
 
 ## Traps
 

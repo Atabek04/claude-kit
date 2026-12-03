@@ -15,7 +15,8 @@ already states is never copied in; name it in one clause if the reader needs to 
 
 ## Workflow
 
-1. If the spec directory exists, ask before overwriting.
+1. If the spec directory exists, ask before overwriting. A `kit:spec sketch` in the conversation is the starting
+   draft: what it settled is not asked again.
 2. **Read the code the feature touches before writing a line:** project.md "Search surface", the owner notes, and
    the services, routes, screens and config the feature passes through. The Traps section is the reason to do this.
 3. Think in three passes, then write once. The passes are how you think, not sections in the file:
@@ -41,9 +42,9 @@ already states is never copied in; name it in one clause if the reader needs to 
 - **An example value is derived from the rules and the code it describes,** never copied from a mock or a design.
 - **Defaults are decided, not asked.** Thresholds, caps, retries and timeouts get a number in a rule.
   `## Open questions` holds only what needs the owner and is omitted when empty.
-- **Changes lists deltas only:** new or changed tables, columns, endpoints, events, tools, config. Each new table or
-  endpoint carries its DDL or request/response JSON; no other pasted implementation, and a signature only when another
-  module codes against it.
+- **Changes lists deltas only:** new or changed tables, columns, endpoints, events, tools, config, each shown per
+  [deltas.md](../spec/references/deltas.md); no other pasted implementation, and a signature only when another module
+  codes against it.
 - **No sequence diagram** unless the flow is async or crosses three modules; **no caching, security or NFR prose**
   unless the spec departs from the project default, and then it is a rule with a number.
 - **UI detail belongs to the design artifact, not to prose.** The spec records only behaviour a design cannot show:
