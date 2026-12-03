@@ -55,8 +55,9 @@ trigger that starts it (push, MR) and drop the local full build.
 
 ## Loop
 
-For `--loop`: gate command, test lock, reviewers beyond `kit:review`, the implementer checklist (path and line cap,
-grown one line per review round by `loop.md`), extra briefing constraints, or "not used" and what replaces it.
+For `--loop`: gate command, test paths for the lock when the defaults miss (`.claude/spec.env`), reviewers beyond
+`kit:review`, the implementer checklist (path and line cap, grown one line per review round by `loop.md`), extra
+briefing constraints, or "not used" and what replaces it.
 
 ## Commits
 

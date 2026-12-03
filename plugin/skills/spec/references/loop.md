@@ -40,7 +40,10 @@ contradiction found in code.
 For each batch with an unchecked criterion, in order. `BASE` is `HEAD` when the batch starts, and stays
 that commit when the batch runs as several sessions: a test an earlier session of the same batch wrote is never locked.
 
-1. **Lock** the tests older than `BASE`, except the `Unlock:` paths, by project.md "Loop". First, one `haiku` search
+1. **Lock** the tests older than `BASE`, except the `Unlock:` paths: write `.claude/spec-loop.local` (gitignored)
+   with `base=<BASE>` and one `unlock=<path>` line per path; the kit's `lock-tests.sh` hook then refuses edits to
+   older tests, and `~/claude-kit/plugin/scripts/check-test-integrity.sh <BASE> [unlocked ...]` joins the gate.
+   Test paths: project `.claude/spec.env` when the defaults miss. First, one `haiku` search
    subagent lists every locked test that names a symbol, route, column, message or fixture state the batch changes,
    and every one that sends as invalid a value this batch makes valid (an enum value, type or code it adds); add the
    identifier-only, setup-only and invalid-value ones to the `Unlock:` line now, so the implementer's one stop covers
@@ -58,9 +61,9 @@ that commit when the batch runs as several sessions: a test an earlier session o
    P0 or P1 is `FAIL <n>`, one with neither is `PASS`, one that could not run is `BLOCKED <reason>`.
    A remote gate (project.md "Gate" names CI): push the spec branch, keep its MR or PR open so the pipeline runs,
    and wait on the pipeline of that exact SHA; every job line counts, as for a local gate.
-6. **Next batch** once every gate job passes and no fix-now finding is open, after releasing the lock. Run the full test
-   suite once first after a batch that changed shared configuration or test infrastructure, and at least every fourth
-   batch: the batch gate runs only the tests a diff reaches, so an order-dependent leak surfaces nowhere else.
+6. **Next batch** once every gate job passes and no fix-now finding is open, after deleting
+   `.claude/spec-loop.local`. Run the full test suite once first after a batch that changed shared configuration or
+   test infrastructure, and at least every fourth batch: the batch gate runs only the tests a diff reaches, so an order-dependent leak surfaces nowhere else.
 
 **Outcomes.**
 

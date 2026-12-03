@@ -445,6 +445,8 @@ EOF" "$PROJ"
 . "$ROOT/test/mr-review.sh"
 # shellcheck source=test/hand-typed.sh
 . "$ROOT/test/hand-typed.sh"
+# shellcheck source=test/lock-tests.sh
+. "$ROOT/test/lock-tests.sh"
 
 main() {
     mkdir -p "$WORK/cases" "$PROJ"
@@ -473,6 +475,7 @@ main() {
     run_install_cases
     run_mr_review_cases
     run_hand_typed_cases
+    run_lock_tests_cases
     printf '%s passed, %s failed\n' "$PASS" "$FAIL"
     [ "$FAIL" -eq 0 ]
 }
