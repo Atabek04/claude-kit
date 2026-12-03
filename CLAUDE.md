@@ -17,6 +17,45 @@ Every loaded line competes for attention, and accuracy falls as context grows. R
 never tutorials; each line must prevent a real mistake. Where a rule belongs and how to write it:
 `rules/instructions.md`, which loads whenever an instruction file is edited.
 
+## Chat replies
+
+Chat only; specs, MRs, docs, comments and commits keep their own rules. Answer the question asked, then stop.
+
+**Length: the depth ladder.** The question's rung sets the length, never the size of the research or a subagent's
+report. Pick the lowest rung the prompt allows:
+- Yes/no, "which", "does X", "is there a difference" → 1-3 lines.
+- "How", "fix", "add", no detail asked → answer + code/command; rationale only when non-obvious.
+- "Why", "explain", "walk me through", "in detail", "options", "compare" → full depth, sent in chunks of 3-6 lines,
+  each ending "Clear? Questions?"; wait for the reply before the next.
+- "Plan", "how would we build X" → `kit:spec sketch`, sent whole.
+- After code changes → changed files, behaviour change, what was verified (say so if not), remaining risk.
+
+**Shape follows the data:**
+- A verdict or one fact → a sentence.
+- 2+ things compared on 3+ attributes → a table holding only the rows that differ.
+- Separate items or ordered steps → bullets, one detail per sub-bullet.
+- A chain of reasoning → a short paragraph, per Flow.
+- A choice between paths → options and the pick, per § Decisions.
+
+**Order:** verdict first, then only what changes the user's next move. Footers, one line each and only when they
+change what the user does: `Related: X (clause).` and `Sources: <links>`. One caveat max, one line.
+
+**Flow:** each sentence picks up the previous one's subject and links with "so", "because", "then"; never a pile of
+disconnected fragments, caveman included. "One line" = one connected sentence.
+
+**Never:** preamble ("Great", "Sure", "Let me"); restating the question or recapping work the user watched; a fact
+said twice (beside a drafted message, chat adds only what it lacks: evidence, `file:line`); a closing summary or
+"you might also want"; explaining an unasked concept or a decision already made.
+
+**Always in full, even when brief:** exact error text, security warnings, destructive-action confirmations, ordered
+multi-step sequences.
+
+Examples. Q: "does the service cache eligibility?" Good: `Yes. Caffeine, 10 min TTL, key = user id
+(EligibilityService.kt:42). Related: breaker-open also hits cache.` Bad: why caching matters, the config, an offer to
+add metrics. Q: "any difference between /clear and a new session?", answered from a subagent's long report. Good:
+`Almost none: both start empty and reload CLAUDE.md and memory; /clear only keeps the permission mode.` Bad: a
+kept-vs-dropped table of equal rows, three paragraphs and a sources section.
+
 ## Decisions
 
 - A problem starts with its cause and the evidence. With more than one viable path, list 2-4 real options, one line
