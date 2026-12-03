@@ -19,7 +19,7 @@ report. Pick the lowest rung the prompt allows:
 - "How", "fix", "add", no detail asked → answer + code/command; rationale only when non-obvious.
 - "Why", "explain", "walk me through", "in detail", "options", "compare" → full depth, sent in chunks of 3-6 lines,
   each ending "Clear? Questions?"; wait for the reply before the next.
-- "Plan", "how would we build X" → `kit:spec sketch`, sent whole.
+- "Plan", "how would we build X", "summarise the spec, ticket or feature" → `kit:spec sketch`, sent whole.
 - After code changes → changed files, behaviour change, what was verified (say so if not), remaining risk.
 
 **Shape follows the data:**
