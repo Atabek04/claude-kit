@@ -38,6 +38,10 @@ else's test; never write them, and name them when you find them. A project's own
   base, so the suite starts one more application context for it. Put shared mocks and properties in the base class.
 - **Weak:** the test asserts only `isNotNull()`, a `2xx` or "no exception", or re-types one mapping-table row with no
   real trigger. It verifies no behaviour.
+- **Framework:** the test proves the library works (JPA saves, Jackson maps a plain field, bcrypt hashes, Spring
+  injects), not a rule of ours. Delete it, or assert the rule our code puts on top.
+- **Slow:** a unit test over a second, or an integration test far above the suite's median, hides a sleep, a real
+  network call or a fresh context. Find that cause and remove it; keep the behaviour pinned.
 
 ## How a test is built
 
