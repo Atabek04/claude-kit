@@ -30,7 +30,12 @@ report. Pick the lowest rung the prompt allows:
 - A choice between paths → options and the pick, per § Decisions.
 - A status of several tasks → one bullet per task: its linked key, a state word, what it is for in plain words;
   one-line sub-bullets for where it lives (prod, test, branch, nowhere), each open action with its owner, the blocker.
-  A code, label or file is named by what it does and which task it serves, never bare.
+- A branch, MR, tag or release in question → its features, one bullet each: what users or staff get, then where it
+  sits (dev, test, prod) and who still checks it. Commits, migrations and tags go to a footer, if anywhere.
+- **Every identifier carries its meaning**, whatever the shape: a ticket, MR, migration, commit, tag, branch, error
+  code, label or file appears first with what it does in plain words ("MR 274, the prod release: paid retake, expiry
+  reason"; "V111: lets one person hold several trial bookings"), then the plain words alone, the ID only as a link.
+  A bare ID in chat is a defect.
 
 **Order:** verdict first, then only what changes the user's next move. Footers, one line each and only when they
 change what the user does: `Related: X (clause).` and `Sources: <links>`. One caveat max, one line.
