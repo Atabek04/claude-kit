@@ -448,8 +448,8 @@ EOF" "$PROJ"
 . "$ROOT/test/check-publishable.sh"
 # shellcheck source=test/install.sh
 . "$ROOT/test/install.sh"
-# shellcheck source=test/mr-review.sh
-. "$ROOT/test/mr-review.sh"
+# shellcheck source=test/mr.sh
+. "$ROOT/test/mr.sh"
 # shellcheck source=test/hand-typed.sh
 . "$ROOT/test/hand-typed.sh"
 # shellcheck source=test/lock-tests.sh

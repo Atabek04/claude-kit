@@ -1,9 +1,9 @@
 #!/bin/bash
 # shellcheck disable=SC2154
-# Cases for plugin/scripts/mr-review.sh against a stub curl (GitLab) and a stub gh (GitHub). Sourced by run.sh, which
+# Cases for plugin/scripts/mr.sh against a stub curl (GitLab) and a stub gh (GitHub). Sourced by run.sh, which
 # provides ROOT, WORK, new_repo and the assert helpers.
 
-MR_SCRIPT="$ROOT/plugin/scripts/mr-review.sh"
+MR_SCRIPT="$ROOT/plugin/scripts/mr.sh"
 
 mr_stub_curl() {
     cat > "$1/bin/curl" << 'STUB'
@@ -34,7 +34,12 @@ case "$method $url" in
     "POST "*/discussions/*/notes) status=201 body='{"id":56}' ;;
     "POST "*/merge_requests/7/notes) status=201 body='{"id":55}' ;;
     "PUT "*/discussions/*) body='{"id":"d1"}' ;;
+    "GET "*/merge_requests\?state=opened*)
+        if [ "${STUB_EXISTING:-}" = 1 ]; then body='[{"iid":5,"web_url":"u5"}]'; else body='[]'; fi ;;
+    "POST "*/merge_requests) status=201 body='{"iid":8,"web_url":"u8"}' ;;
+    "PUT "*/merge_requests/7) body='{"iid":7,"web_url":"u7"}' ;;
 esac
+[ -n "${STUB_STATUS:-}" ] && status=$STUB_STATUS
 printf '%s' "$body" > "$out"
 printf '%s' "$status"
 STUB
@@ -76,6 +81,10 @@ case "$method $path" in
         echo '{"id":901}' ;;
     "POST repos/"*/pulls/7/comments/901/replies) echo '{"id":903}' ;;
     "POST repos/"*/issues/7/comments) echo '{"id":902}' ;;
+    "GET repos/"*/pulls\?state=open*)
+        if [ "${STUB_EXISTING:-}" = 1 ]; then echo '[{"number":5,"html_url":"u5"}]'; else echo '[]'; fi ;;
+    "POST repos/"*/pulls) echo '{"number":8,"html_url":"u8"}' ;;
+    "PATCH repos/"*/pulls/7) echo '{"number":7,"html_url":"u7"}' ;;
     *) echo '{}' ;;
 esac
 STUB
@@ -146,6 +155,29 @@ run_mr_review_cases() {
     assert_has "mr-review needs a token" "$out" "GITLAB_TOKEN is not set"
     assert_lacks "mr-review never prints the token" "$(mr_run refs 7)" "secret"
 
+    out=$(mr_run open feature/x develop "Add x" "$d/body.md")
+    assert_has "mr open creates when none is open" "$out" "created 8 u8"
+    assert_has "mr open looks up the source branch first" "$(cat "$d/log")" 'merge_requests?state=opened&per_page=100&source_branch=feature%2Fx'
+    assert_has "mr open sends the body file as description" "$(cat "$d/log")" '"description": "Fixed in abc.\n"'
+
+    out=$(STUB_EXISTING=1 mr_run open feature/x develop "Add x" "$d/body.md")
+    assert_has "mr open returns the open one" "$out" "exists 5 u5"
+    assert_lacks "mr open does not create a second one" "$(cat "$d/log")" 'POST'
+
+    out=$(mr_run open 'x;rm' develop "Add x" "$d/body.md")
+    assert_has "mr open rejects an odd branch name" "$out" "branch name must be"
+
+    out=$(mr_run describe 7 "$d/body.md")
+    assert_has "mr describe replaces the description" "$out" "described 7 u7"
+    assert_lacks "mr describe keeps the title when none is given" "$(cat "$d/log")" '"title"'
+
+    mr_run describe 7 "$d/body.md" "New title" > /dev/null
+    assert_has "mr describe sends a given title" "$(cat "$d/log")" '"title": "New title"'
+
+    out=$(STUB_STATUS=401 mr_run refs 7)
+    assert_has "mr names a rejected token" "$out" "GITLAB_TOKEN is set but rejected"
+    assert_lacks "mr never prints a rejected token" "$out" "secret"
+
     git -C "$d/repo" remote set-url origin ssh://gitlab.example.org/team/proj.git
     mr_run refs 7 > /dev/null
     assert_has "mr-review parses an ssh remote" "$(cat "$d/log")" 'GET https://gitlab.example.org/api/v4/projects/team%2Fproj/merge_requests/7'
@@ -182,6 +214,18 @@ run_mr_review_github_cases() {
 
     out=$(mr_run note 7 "$d/body.md")
     assert_has "mr-review github note posts an issue comment" "$out" "note 902"
+
+    out=$(mr_run open feature/x main "Add x" "$d/body.md")
+    assert_has "mr github open creates a pull request" "$out" "created 8 u8"
+    assert_has "mr github open looks up owner:branch" "$(cat "$d/log")" 'pulls?state=open&head=team%3Afeature%2Fx'
+    assert_has "mr github open sends head and base" "$(cat "$d/log")" '"base": "main"'
+
+    out=$(STUB_EXISTING=1 mr_run open feature/x main "Add x" "$d/body.md")
+    assert_has "mr github open returns the open one" "$out" "exists 5 u5"
+
+    out=$(mr_run describe 7 "$d/body.md")
+    assert_has "mr github describe patches the body" "$out" "described 7 u7"
+    assert_has "mr github describe uses PATCH" "$(cat "$d/log")" 'PATCH repos/team/proj/pulls/7'
 
     out=$(REVIEW_PROVIDER=gitlab TOKEN="" mr_run refs 7)
     assert_has "mr-review provider override reaches the gitlab branch" "$out" "GITLAB_TOKEN is not set"

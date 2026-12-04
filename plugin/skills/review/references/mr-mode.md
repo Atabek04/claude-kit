@@ -3,7 +3,7 @@
 Reviewers read threads, not chat. In MR mode the findings, the fixes and the answers all live in the merge request
 (GitLab) or pull request (GitHub); chat gets the verdict in two lines.
 
-Helper: `${CLAUDE_PLUGIN_ROOT}/scripts/mr-review.sh <refs|threads|post|reply|resolve|note> <number> [args]`. The host
+Helper: `${CLAUDE_PLUGIN_ROOT}/scripts/mr.sh <refs|threads|post|reply|resolve|note> <number> [args]`. The host
 picks the provider from `origin`: `github.com` uses `gh` (logged in), anything else is GitLab with `GITLAB_TOKEN`.
 Without credentials fall back to the saved report ([report-mode.md](report-mode.md)). A thread id is a hex id on
 GitLab and the root comment's number on GitHub; `threads` prints it in the first column.
@@ -49,7 +49,7 @@ GitLab and the root comment's number on GitHub; `threads` prints it in the first
 
 ## Overview note
 
-Written like an MR description ([pr-brief](../../pr-brief/SKILL.md)): a reader who stops after the first
+Written like an MR description ([mr](../../mr/SKILL.md)): a reader who stops after the first
 lines knows where the MR stands.
 - Opening, one to three sentences of prose: the verdict, what is blocking, what the change does well enough to merge.
 - A table (finding, outcome, commit). With more than eight findings, group the rows under `##` headers named after the

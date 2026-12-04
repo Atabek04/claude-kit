@@ -1,11 +1,11 @@
 #!/bin/bash
-# Review helper for GitLab merge requests and GitHub pull requests: refs, threads, post, reply, resolve, note.
+# GitLab merge requests and GitHub pull requests: open, describe, refs, threads, post, reply, resolve, note.
 # Provider from origin (github.com is GitHub, else GitLab; REVIEW_PROVIDER overrides). Needs jq and curl or gh.
 # GitLab: GITLAB_TOKEN, optional GITLAB_URL and GITLAB_PROJECT. GitHub: gh login, optional GITHUB_REPOSITORY.
 set -u
 
 die() {
-    printf 'mr-review: %s\n' "$1" >&2
+    printf 'mr: %s\n' "$1" >&2
     exit 1
 }
 
@@ -35,7 +35,7 @@ if [ "$PROVIDER" = github ]; then
     SLUG=${GITHUB_REPOSITORY:-$REMOTE_PATH}
     [ -n "$SLUG" ] || die "no origin remote and no GITHUB_REPOSITORY"
 else
-    [ -n "${GITLAB_TOKEN:-}" ] || die "GITLAB_TOKEN is not set"
+    [ -n "${GITLAB_TOKEN:-}" ] || die "GITLAB_TOKEN is not set: export it in the shell profile"
     PROJECT=${GITLAB_PROJECT:-$REMOTE_PATH}
     HOST=${GITLAB_URL:-${REMOTE_HOST:+https://$REMOTE_HOST}}
     [ -n "$PROJECT" ] && [ -n "$HOST" ] || die "no origin remote and no GITLAB_URL/GITLAB_PROJECT"
@@ -71,6 +71,12 @@ graphql() {
 need_ok() {
     case $STATUS in
         2??) ;;
+        401 | 403)
+            if [ "$PROVIDER" = github ]; then
+                die "$1 was refused (HTTP $STATUS): run gh auth status and log in with repo scope"
+            fi
+            die "$1 was refused (HTTP $STATUS): GITLAB_TOKEN is set but rejected; it needs a valid token with api scope"
+            ;;
         *) die "$1 failed with HTTP $STATUS: $( (jq -r '.message // .error // .' "$TMP/out" 2> /dev/null; cat "$TMP/err" 2> /dev/null) | head -c 300)" ;;
     esac
 }
@@ -216,14 +222,80 @@ cmd_note() {
     jq -r '"note " + (.id | tostring)' "$TMP/out"
 }
 
+branch_arg() {
+    case ${1:-} in
+        '' | -* | *[!A-Za-z0-9._/-]*) die "branch name must be letters, digits, . _ / -" ;;
+    esac
+}
+
+# describe-payload BODY-FILE TITLE BODY-KEY: the title is sent only when given.
+describe_payload() {
+    [ -f "${1:-}" ] || die "body file not found"
+    jq -n --rawfile body "$1" --arg title "${2:-}" --arg key "$3" \
+        '{($key): $body} + (if $title == "" then {} else {title: $title} end)' > "$TMP/payload.json"
+}
+
+# open SOURCE TARGET TITLE BODY-FILE: prints the open one for SOURCE if it exists, else creates it.
+cmd_open() {
+    local source=$1 target=${2:-} title=${3:-} body=${4:-}
+    branch_arg "$target"
+    [ -n "$title" ] || die "title is required"
+    if [ "$PROVIDER" = github ]; then
+        api GET "/pulls?state=open&head=$(jq -rn --arg h "${SLUG%%/*}:$source" '$h | @uri')"
+        need_ok "find pull request"
+        if [ "$(jq 'length' "$TMP/out")" -gt 0 ]; then
+            jq -r '.[0] | "exists \(.number) \(.html_url)"' "$TMP/out"
+            return
+        fi
+        describe_payload "$body" "$title" body
+        jq --arg head "$source" --arg base "$target" '. + {head: $head, base: $base}' "$TMP/payload.json" > "$TMP/create.json"
+        api POST "/pulls" "$TMP/create.json"
+        need_ok "create pull request"
+        jq -r '"created \(.number) \(.html_url)"' "$TMP/out"
+        return
+    fi
+    api GET "/merge_requests?state=opened&per_page=100&source_branch=$(jq -rn --arg s "$source" '$s | @uri')"
+    need_ok "find merge request"
+    if [ "$(jq 'length' "$TMP/out")" -gt 0 ]; then
+        jq -r '.[0] | "exists \(.iid) \(.web_url)"' "$TMP/out"
+        return
+    fi
+    describe_payload "$body" "$title" description
+    jq --arg s "$source" --arg t "$target" '. + {source_branch: $s, target_branch: $t}' "$TMP/payload.json" > "$TMP/create.json"
+    api POST "/merge_requests" "$TMP/create.json"
+    need_ok "create merge request"
+    jq -r '"created \(.iid) \(.web_url)"' "$TMP/out"
+}
+
+# describe NUMBER BODY-FILE [TITLE]: replaces the description, and the title when given.
+cmd_describe() {
+    if [ "$PROVIDER" = github ]; then
+        describe_payload "${2:-}" "${3:-}" body
+        api PATCH "/pulls/$1" "$TMP/payload.json"
+        need_ok "describe pull request"
+        jq -r '"described \(.number) \(.html_url)"' "$TMP/out"
+        return
+    fi
+    describe_payload "${2:-}" "${3:-}" description
+    api PUT "/merge_requests/$1" "$TMP/payload.json"
+    need_ok "describe merge request"
+    jq -r '"described \(.iid) \(.web_url)"' "$TMP/out"
+}
+
 CMD=${1:-}
+if [ "$CMD" = open ]; then
+    branch_arg "${2:-}"
+    cmd_open "$2" "${3:-}" "${4:-}" "${5:-}"
+    exit
+fi
 iid_arg "${2:-}"
 case $CMD in
+    describe) cmd_describe "$2" "${3:-}" "${4:-}" ;;
     refs) cmd_refs "$2" ;;
     threads) cmd_threads "$2" ;;
     post) cmd_post "$2" "${3:-}" ;;
     reply) cmd_reply "$2" "${3:-}" "${4:-}" ;;
     resolve) cmd_resolve "$2" "${3:-}" ;;
     note) cmd_note "$2" "${3:-}" ;;
-    *) die "usage: mr-review.sh <refs|threads|post|reply|resolve|note> <number> [args]" ;;
+    *) die "usage: mr.sh open <source> <target> <title> <body-file> | <describe|refs|threads|post|reply|resolve|note> <number> [args]" ;;
 esac
