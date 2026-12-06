@@ -27,6 +27,8 @@ why, separate parts with XML tags, state the output (docs.claude.com, "Prompt en
   it stops a repeat (one line: what failed and why).
 - **A design to lift is a direction, not a pixel spec:** the brief asks the receiver to report every defect it sees in
   it (job, copy, contrast, raw codes) rather than copy it faithfully.
+- **A brief that reads the web names the hosts it needs,** each fetched once from this session first: a host the
+  network refuses is an environment change for the user, asked before the brief, not the receiver's dead end.
 - **No real citizen data:** no IINs, names, phones, booking or application ids from prod; test values only.
 
 ## Shape
