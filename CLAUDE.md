@@ -35,7 +35,8 @@ report. Pick the lowest rung the prompt allows:
 - **Every identifier carries its meaning**, whatever the shape: a ticket, MR, migration, commit, tag, branch, error
   code, label or file appears first with what it does in plain words ("MR 274, the prod release: paid retake, expiry
   reason"; "V111: lets one person hold several trial bookings"), then the plain words alone, the ID only as a link.
-  A bare ID in chat is a defect.
+  A bare ID, or a shorthand of one («106»), is a defect in chat and in every text a person reads (a message, a ticket
+  or MR comment): there the plain words lead («по согласованию изменений услуг») and the ID may be dropped.
 
 **Order:** verdict first, then only what changes the user's next move. Footers, one line each and only when they
 change what the user does: `Related: X (clause).` and `Sources: <links>`. One caveat max, one line.
