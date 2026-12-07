@@ -85,6 +85,10 @@ kept-vs-dropped table of equal rows, three paragraphs and a sources section.
   What a field means comes from the code of every service that writes it, not the one that reads it.
   What a stage runs comes from the stage (call its API, read its deployed tag), never a branch name: repos often
   deploy by tag from any branch, so `test` or `main` can lag behind what is live.
+- What the data holds (counts, empty fields, value formats, what a migration or a required field will meet) is read
+  from prod before it is claimed, read-only: a read-only DB user, else a GET endpoint, else a query the user runs.
+  Dev and test rows show that a query works, never what prod holds. Each figure names its environment and date; what
+  prod could not show is written "unchecked on prod". Aggregate: personal rows stay out of the output.
 - "Rule X binds us" (law, contract, policy) quotes the clauses that put our case in scope (definitions, closed lists,
   exclusions), never the duty clause alone: a definition list can take the case out.
 - Before a question goes to anyone (user, analyst, designer, a ticket or backlog), call the endpoint or read the code
