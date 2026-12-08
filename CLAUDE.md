@@ -80,6 +80,7 @@ kept-vs-dropped table of equal rows, three paragraphs and a sources section.
 - A plan that satisfies a requirement's letter while breaking its context (an enforced boundary, another phase's
   ownership) is the easy fix. When the requirement is what is wrong, amend the document, say why, then build.
 - Prove absence: state the search and the count. "I did not find X" and "there is no X" are different claims.
+  A gap taken from a TODO or doc is re-checked live before it is reported: open items go stale.
 - Code or a diagnosis that depends on another service's behaviour (what it checks, refuses, defaults a missing
   parameter to, calls back) is built from that service's current code, cited `file:line`, never from our docs,
   comments or DTO names; a contradiction fixes the doc too.
