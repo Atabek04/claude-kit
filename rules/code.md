@@ -27,6 +27,19 @@ comment.
   declaration's doc (link it: `[Type]`); retelling an upstream system's behaviour beyond the one clause that is the
   why; commented-out code; ceremony; praise or hedging; what an artifact lacks; claims the code does not make true;
   an unverified hypothesis about a network, environment or upstream (config and manifests too).
+- **No comment is the default; each one must pass the delete test:** delete it and name what a competent reader of
+  this file would now get wrong. Nothing to name: it goes. It holds for KDoc, SQL `--`, `COMMENT ON` and test docs.
+  Fail on sight, the shapes an agent writes on autopilot:
+  - a class doc listing its fields, methods or what its tests cover (entity, repository, test class);
+  - a doc on a derived query or a method whose name already says it (`findByUnitCodeAndWindowStart…`);
+  - a doc restating the body's first guard (`if (trial) return 0` → "trial gets nothing");
+  - a callee doc on how a caller uses it ("loaded once per run"): the caller owns that;
+  - one rule copied onto each field or method it touches: once, on the code that decides it;
+  - `COMMENT ON` repeating the entity doc, or the reverse: one place;
+  - a migration comment restating its own `VALUES` or naming what it replaces;
+  - an audit or log text restating what the row's own columns hold.
+  What survives: a contract the type cannot carry (null meaning, an inclusive or exclusive bound, a unit, an encoding
+  such as ISO weekday), a trap, a non-obvious why.
 - API schema descriptions state the rule the consumer sees, never our internals or upstream systems.
 - No doc on a small method whose name and signature already say it all, getters and overrides included. A long or
   tricky method keeps one line of intent or why: a missing why costs more than a stale one.
