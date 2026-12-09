@@ -11,6 +11,19 @@ paths:
 
 # Tests
 
+## Before adding a test
+
+1. **Name the break:** the production change that must turn it red. If that change would be a decision, not a bug
+   (a new default, another wording), there is nothing to test.
+2. **Look for the test that already catches it.** Found → stop, or add the case there. No second class per feature,
+   no test class per production class.
+3. **Unit test unless only an integration test can go red** (query, transaction, security, HTTP). Never both.
+4. **Slow or unseen by users → the project's slow tag,** so it runs after the push, not before.
+
+How to pick cases and prune: `kit:test-design`.
+
+## Shapes that protect nothing
+
 A green suite is the target an agent optimises for. These shapes pass while protecting nothing or break someone
 else's test; never write them, and name them when you find them. A project's own testing rules take precedence.
 
@@ -31,11 +44,12 @@ else's test; never write them, and name them when you find them. A project's own
 - **Clock-bound:** a performance test asserts wall time inside a shared run, so it measures the machine's load. Assert
   a statement count or a query plan, or time it in isolation.
 - **Duplicate:** a second test or class asserts an outcome another test already pins at the same or a lower level, so
-  one defect fails twice and every change edits both. Grep first and extend the existing test (`kit:test-design`).
+  one defect fails twice and every change edits both.
 - **Config pin:** the test asserts a default value, a config file's text, a description string or that a class or
   bean is absent, so it restates the code and fails only on a rename. Assert the behaviour the value drives.
 - **Context-splitting:** a class adds its own property override, bean override or profile to a shared integration
-  base, so the suite starts one more application context for it. Put shared mocks and properties in the base class.
+  base, so the suite starts one more application context for it; the same mock under another field name counts. Put
+  shared mocks and properties in the base class or one shared annotation.
 - **Weak:** the test asserts only `isNotNull()`, a `2xx` or "no exception", or re-types one mapping-table row with no
   real trigger. It verifies no behaviour.
 - **Framework:** the test proves the library works (JPA saves, Jackson maps a plain field, bcrypt hashes, Spring
@@ -45,8 +59,9 @@ else's test; never write them, and name them when you find them. A project's own
 
 ## How a test is built
 
-- One behaviour a caller relies on, named after it; one reason to fail, so the failure message names what broke.
-  Arrange, act and assert are split by blank lines, never by comments.
+- One behaviour a caller relies on, named after it; one reason to fail, so the failure message names what broke. A
+  name that needs "and" is two tests. Arrange, act and assert are split by blank lines, never by comments. Objects
+  several tests build come from one factory with overrides; the values the test is about stay visible in it.
 - Contract values (error code, `details`, status, enum string, field name) are literals; a contract literal changes
   only with its consumer. Incidental values (message text, timestamps, generated ids, an order the API does not
   promise) are never asserted.
