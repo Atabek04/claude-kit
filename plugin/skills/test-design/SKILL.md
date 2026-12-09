@@ -15,18 +15,24 @@ property. `rules/testing.md` names the shapes that protect nothing; this skill d
 1. **Name the behaviour** in one line: what a caller (user, API client, another service, a scheduled job) observes.
    No caller-visible behaviour, no test: getters, wiring, config defaults and framework features are not behaviour.
 2. **Find the existing test.** Grep the suite for the endpoint, method, error code or literal the behaviour produces.
-   Covered → stop, or add the missing case to that class. Never a second class for one feature.
+   Covered → stop, or add the missing case to that class. Never a second class for one feature. A new test that is
+   green before the code changes repeats an old one or proves nothing: delete it.
 3. **Pick the lowest level that can fail on it:** pure function or domain object → unit; one adapter, query or
    serializer → slice or a single-boundary integration test; a flow across the transaction, security and HTTP →
-   full-context integration. A case a lower test already pins is not repeated higher up.
+   full-context integration. A case a lower test already pins is not repeated higher up. Roughly 80% unit, 15%
+   integration, 5% end-to-end: where integration tests outnumber unit tests, a new one states why a unit test cannot
+   fail on it.
 4. **List the cases:** one per equivalence class and both sides of each boundary (`<` vs `<=`, empty, maximum,
    maximum + 1), plus each failure the caller can see. A lookup or mapping table gets one case per distinct branch,
    never one per row.
 5. **Keep the shared context:** an integration test extends the project's base class and adds no class-level property
-   override, bean override or profile (each one starts another application context). A mock or a container more
-   than one class needs lives in the base class.
+   override, bean override or profile (each one starts another application context, even the same mock under another
+   field name). A mock or a container more than one class needs lives in the base class or one shared annotation.
 6. **Pick the cheapest real trigger:** an injected clock, a lowered retry delay or a direct call to the job, never a
    sleep or a long `await` window for something that must not happen.
+7. **Pick when it runs, by priority.** Before the push: fast, reliable tests of what a user or the money depends on.
+   After the push, in CI: the rest, under the project's existing slow tag. No third tier; a test no run includes is
+   deleted.
 
 ## Done
 
