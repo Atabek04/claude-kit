@@ -38,4 +38,7 @@ When the project enables it, its `react-hooks/*` lint rules fail CI; write code 
 - A field keeps its label above it; a placeholder only says what the label cannot (which inputs a search accepts),
   and format rules go in the validation message.
 - One copy key per concept, reused: two keys with near-identical text mean two surfaces that should be one.
+- A storage distinction (own vs inherited value, override vs default, a row vs its absence) stays out of the UI: no
+  badge, per-item revert or label for it, unless the person must decide with it. The UI shows the value in effect;
+  editing back to the inherited value drops the override, and one reset in the editor undoes the edits.
 - A reset button only for a filter bar of 3+ filters or a complex one (date range, multi-select, free text).

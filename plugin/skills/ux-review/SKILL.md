@@ -60,6 +60,7 @@ Mark each ✓ or ✗ with a one-line note; the project file adds its own rows.
 | V4 | Surface fits the task: short form in a modal, medium task in a drawer, monitor on a page | screenshot |
 | V5 | One dominant primary action; the accent never used as a data status | screenshot |
 | V6 | No 40%+ empty viewport on a data page | screenshot |
+| V7 | Spacing, measured: `scripts/spacing-audit.js` returns `[]` per state (below) | evaluate |
 | D1 | Status colours match the design system | screenshot |
 | D2 | Dense legible tables; numbers right-aligned; no raw ids in labels or inputs | snapshot |
 | E1 | Zero console errors on load and after interactions | console |
@@ -68,6 +69,17 @@ Mark each ✓ or ✗ with a one-line note; the project file adds its own rows.
 | E4 | API errors shown with a mapped message, never swallowed | console, screenshot |
 | E5 | Keyboard reachable, visible focus ring; icon-only buttons have `aria-label`; WCAG AA contrast | snapshot, evaluate |
 | E6 | Copy complete in every locale, no truncation, no raw keys, no emoji | snapshot text |
+
+**V7, spacing.** A screenshot hides a 2px offset and text crowding a curve; the script measures them. Evaluate its
+source with the root to check (`"[role=dialog]"`, `"main"`) in every state that adds boxes: errors shown, the
+longest content, an extra row. Each row it returns is a finding:
+- `pad`: content off-centre in its box, left vs right or top vs bottom over 2px.
+- `tight`: content under 6px from a side of its box.
+- `pill`: a fully rounded box whose side padding is under half its height.
+- `edge`: a box closer to its container's right edge than the container's content sits from its left.
+- `height`: sibling controls (buttons, inputs, selects) with different heights.
+Round badges and text highlights under 18px are skipped. A misfire: narrow the script and add the case to
+`scripts/spacing-audit.fixture.html` (`#allow` returns `[]`, each `#deny` case its one rule).
 
 ## 5. Findings
 
