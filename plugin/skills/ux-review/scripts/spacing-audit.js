@@ -33,7 +33,8 @@
         const r = rect(e), s = getComputedStyle(e), c = contentRect(e)
         // Under 18px tall is a text highlight (selection, focused segment), not a box text sits in.
         const layout = e.querySelector("input, button, [role=group]") || [...e.querySelectorAll("*")].some(boxed)
-        if (!c || layout || r.width > 600 || r.height < 18) continue
+        // An inline width is data geometry (a timeline bar, a progress fill): its slack is the value, not padding.
+        if (!c || layout || e.style.width || r.width > 600 || r.height < 18) continue
         // A round or square badge centres one glyph; its side padding is the glyph's leftover.
         const badge = r.width <= r.height * 1.25
         const L = c.l - r.left - parseFloat(s.borderLeftWidth), R = r.right - parseFloat(s.borderRightWidth) - c.r
