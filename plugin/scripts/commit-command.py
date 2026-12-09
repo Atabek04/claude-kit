@@ -10,6 +10,10 @@ cmd, max_subject, out_dir = sys.argv[1], int(sys.argv[2] or 0), sys.argv[3]
 ATTRIBUTION = re.compile(r"co-authored-by|generated with|\U0001F916", re.IGNORECASE)
 ACTION = re.compile(r"Action: \S[^\n]*")
 SEPARATORS = set("&|;\n")
+MESSAGE_FLAG = re.compile(r"-[A-Za-z]*m|--message")
+SUBSTITUTION = re.compile(r"\$\(|`")
+GIT_COMMIT = re.compile(r"\bgit\b.*\bcommit\b", re.DOTALL)
+SUBSTITUTED = "Commit message built by command substitution cannot be checked. Pass it as one literal -m \"...\"."
 
 
 def without_action(messages):
@@ -30,8 +34,9 @@ def commit_messages(segment):
     i = start + 1
     while i < len(segment):
         t = segment[i]
-        if t in ("-m", "--message", "-F", "--file") and i + 1 < len(segment):
-            if t in ("-m", "--message"):
+        takes_message = MESSAGE_FLAG.fullmatch(t)
+        if (takes_message or t in ("-F", "--file")) and i + 1 < len(segment):
+            if takes_message:
                 messages.append(segment[i + 1])
             else:
                 try:
@@ -65,9 +70,6 @@ commits = []
 heredoc = re.search(r"\$\(cat <<-?\s*'?(\w+)'?\n(.*?)\n\s*\1\s*\n?\s*\)", cmd, re.DOTALL)
 if heredoc:
     commits.append([heredoc.group(2)])
-elif "$(" in cmd or "`" in cmd:
-    print("Commit message built by command substitution cannot be checked. Pass it as one literal -m \"...\".")
-    sys.exit()
 else:
     lexer = shlex.shlex(cmd.replace("\\\n", " "), posix=True, punctuation_chars="&|;\n")
     lexer.whitespace = " \t\r"
@@ -75,10 +77,16 @@ else:
     try:
         tokens = list(lexer)
     except ValueError:
+        if SUBSTITUTION.search(cmd):
+            print(SUBSTITUTED)
         sys.exit()
     segment = []
     for t in tokens + ["\n"]:
         if set(t) <= SEPARATORS:
+            text = " ".join(segment)
+            if SUBSTITUTION.search(text) and GIT_COMMIT.search(text):
+                print(SUBSTITUTED)
+                sys.exit()
             messages = commit_messages(segment)
             if messages:
                 commits.append(messages)

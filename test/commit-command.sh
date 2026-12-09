@@ -33,6 +33,15 @@ run_commit_command_cases() {
     commit_deny "$r" "body" 'git commit -m "feat: x" -m "more words"' "single line"
     commit_deny "$r" "attribution" 'git commit -m "feat: x" -m "Co-Authored-By: Claude"' "AI attribution"
     commit_deny "$r" "command substitution" 'git commit -m "$(cat msg)x"' "command substitution"
+    commit_allow "$r" "substitution after the commit" 'git commit -m "feat: x" && sha=$(git rev-parse HEAD); echo "`date`"'
+    commit_allow "$r" "substitution before the commit" 'd="$(mktemp -d)"
+git add a && git commit -qam "docs: y"'
+    commit_deny "$r" "substitution in a later commit" 'echo "$(date)" && git commit -qam "feat: $(cat msg)"' "command substitution"
+    commit_deny "$r" "backtick in the message" 'git commit -m "feat: `cat msg`"' "command substitution"
+    commit_deny "$r" "commit inside a substitution" 'out="$(git commit -m oops)"' "command substitution"
+    commit_deny "$r" "substitution that cannot be parsed" "git commit -m \"feat: \$(cat msg)" "command substitution"
+    commit_deny "$r" "bad message beside a substitution" 'git commit -m "oops" && sha=$(git rev-parse HEAD)' "subject must be"
+    commit_deny "$r" "message after combined flags" 'git commit -qam "oops"' "subject must be"
     commit_deny "$r" "second commit in a chain" 'git commit -m "feat: a" && git commit -m "oops"' "subject must be"
     commit_deny "$r" "subject over 72" "git commit -m \"$long\"" "the limit is 72"
 

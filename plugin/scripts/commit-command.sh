@@ -5,7 +5,7 @@
 
 EVENT=$(cat)
 CMD=$(jq -r '.tool_input.command // empty' <<< "$EVENT")
-grep -qE '(^|[;&|[:space:]])git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$)' <<< "$CMD" || exit 0
+grep -qE '(^|[;&|(`[:space:]])git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$)' <<< "$CMD" || exit 0
 command -v python3 > /dev/null 2>&1 || exit 0
 
 CWD=$(jq -r '.cwd // empty' <<< "$EVENT")
