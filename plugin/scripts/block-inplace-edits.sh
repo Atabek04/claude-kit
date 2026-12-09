@@ -48,7 +48,7 @@ expand_assigned_vars() {
 }
 
 # Every absolute or home path the command names. A sed or regex literal such as /^B16 x/ is not a path: only a
-# token whose first directory exists counts.
+# token whose first directory exists counts. Nor is `~10` (about ten): the shell expands `~` only as a home prefix.
 named_paths() {
     local candidate first
     while IFS= read -r candidate; do
@@ -59,7 +59,7 @@ named_paths() {
         printf '%s' "$candidate" | grep -qE '^/dev/' && continue
         printf '%s\n' "$candidate"
     done < <(printf '%s' "$COMMAND" | grep -oE "(^|[[:space:]\"'=])(/|~|\\\$HOME)[^[:space:]\"';|&)]*" |
-        sed -E "s/^[[:space:]\"'=]//; s|^~|$HOME|; s|^\\\$HOME|$HOME|")
+        sed -E "s/^[[:space:]\"'=]//; \#^~[^/A-Za-z_+-]#d; s|^~|$HOME|; s|^\\\$HOME|$HOME|")
 }
 
 # Anything whose WRITE targets are all scratch is not a project edit, even when it reads project
