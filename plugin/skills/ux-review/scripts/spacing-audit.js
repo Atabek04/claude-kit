@@ -49,7 +49,8 @@
         let box = e.parentElement
         while (box && box !== root && !boxed(box)) box = box.parentElement
         if (!box || box === root) continue
-        const starts = [...box.querySelectorAll("*")].filter(boxed).map((d) => rect(d).left)
+        const control = (d) => boxed(d) || d.matches("button, input, select, a, [role=tab], [role=group]")
+        const starts = [...box.querySelectorAll("*")].filter(control).map((d) => rect(d).left)
         const text = contentRect(box)
         const inset = Math.min(...[...starts, text ? text.l : Infinity].map((x) => x - rect(box).left).filter((x) => x > 0))
         const gap = rect(box).right - rect(e).right
