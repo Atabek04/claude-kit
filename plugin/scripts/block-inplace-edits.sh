@@ -93,7 +93,7 @@ if [ -z "$SED_INPLACE" ] && [ -n "$WRITE_TARGETS" ] && printf '%s' "$COMMAND" | 
     all_scratch=1
     while IFS= read -r target; do
         [ -z "$target" ] && continue
-        printf '%s' "$target" | grep -qE "$SCRATCH_RE" || argv_scratch_target "$target" || all_scratch=0
+        expand_assigned_vars "$target" | grep -qE "$SCRATCH_RE" || argv_scratch_target "$target" || all_scratch=0
     done <<< "$WRITE_TARGETS"
     [ "$all_scratch" -eq 1 ] && exit 0
 fi
@@ -127,8 +127,13 @@ if printf '%s/' "$WORK_DIR" | grep -qE "$SCRATCH_RE"; then
             *) resolve_path "$WORK_DIR/$target" | grep -qE "$SCRATCH_RE" || outside=1 ;;
         esac
     done <<< "$WRITE_TARGETS"
+    # A program run by its full path (`/usr/bin/curl`) is executed, not written.
+    programs=$(printf '%s' "$COMMAND" | grep -oE '(^|[;&|(])[[:space:]]*/[^[:space:];&|)]+' |
+        sed -E 's/^[;&|(]?[[:space:]]*//')
     while IFS= read -r target; do
-        [ -n "$target" ] && ! printf '%s' "$target" | grep -qE "$SCRATCH_RE" && outside=1
+        [ -z "$target" ] && continue
+        printf '%s\n' "$programs" | grep -qxF "$target" && continue
+        printf '%s' "$target" | grep -qE "$SCRATCH_RE" || outside=1
     done < <(named_paths)
     [ "$outside" -eq 0 ] && exit 0
 fi
@@ -172,7 +177,7 @@ case "$TARGET" in
 esac
 if [ -n "$TARGET" ] && [ -f "$TARGET" ] \
     && ! printf '%s' "$TARGET" | grep -qE '^(/tmp/|/var/folders/)' \
-    && printf '%s' "$COMMAND" | grep -qE '(^|[|;&[:space:]])(cat|tee|printf|echo)([[:space:]]|$)'; then
+    && printf '%s' "$COMMAND" | grep -qE '(^|[|;&[:space:]/])(cat|tee|printf|echo)([[:space:]]|$)'; then
     deny_unless_clean_tree "Redirect overwrites the existing file '$TARGET' with no read first." "$TARGET"
 fi
 

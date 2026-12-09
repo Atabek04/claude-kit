@@ -434,6 +434,10 @@ import os
 sp = os.getcwd()
 open(f\"{sp}/existing.txt\", \"w\").write('x')
 EOF" "$PROJ"
+    inplace_case allow "S=$scratch; /bin/echo x > \$S/a.json; python3 -c \"open('\$S/b.html','w').write('x')\"" "$PROJ"
+    inplace_case allow "cd $scratch && /bin/echo x > a.json && python3 -c \"open('b.html','w').write('x')\"" "$PROJ"
+    inplace_case deny "S=$PROJ; T=$scratch; python3 -c \"open('\$S/existing.txt','w').write('x')\"" "$PROJ"
+    inplace_case deny "cd $scratch && /bin/echo x > $PROJ/existing.txt" "/"
     inplace_case deny "cd $scratch && sed -i 's/a/b/' $PROJ/existing.txt" "/"
     inplace_case deny "S=$scratch; cd \"\$S\" && echo x > ../../proj/existing.txt" "$PROJ"
 }
