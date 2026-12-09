@@ -111,7 +111,7 @@ run_install_cases() {
     assert_has "install --check: names a shadowing skill as todo" "$INSTALL_OUT" "it shadows kit:spec"
     assert_has "install --check: names the personal lock hook as todo" "$INSTALL_OUT" "todo  remove the personal lock-tests.sh hook"
     run_install
-    if [ ! -e "$h/.claude/skills/spec" ] && [ -f "$h"/.claude/skills-shadowed/spec-*/SKILL.md ]; then
+    if [ ! -e "$h/.claude/skills/spec" ] && compgen -G "$h/.claude/skills-shadowed/spec-*/SKILL.md" > /dev/null; then
         ok "install: moves a shadowing skill aside"
     else
         bad "install: moves a shadowing skill aside" "still at $h/.claude/skills/spec or not in skills-shadowed"

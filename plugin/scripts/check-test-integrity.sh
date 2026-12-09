@@ -4,7 +4,7 @@
 # Paths override in the project's .claude/spec.env (TEST_PATH, CODE_PATH, DISABLING, SOURCE_REF).
 set -uo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
+cd "$(git rev-parse --show-toplevel)" || exit 1
 TEST_PATH='((^|/)src/test/|(^|/)__tests__/|\.test\.[jt]sx?$|\.spec\.[jt]sx?$)'
 CODE_PATH='(^|/)src/main/'
 DISABLING='@Disabled|@Ignore|\b(it|test|describe)\.(skip|only|todo)\(|\bx(it|describe|test)\('

@@ -84,7 +84,7 @@ argv_scratch_target() {
     local name paths
     name=$(printf '%s' "$1" | sed -nE 's/^\{([A-Za-z_][A-Za-z0-9_]*)\}.*/\1/p')
     [ -z "$name" ] && return 1
-    printf '%s' "$COMMAND" | grep -qE "(^|[^A-Za-z0-9_])$name[[:space:]]*=[[:space:]]*sys\.argv\[" || return 1
+    printf '%s' "$COMMAND" | grep -qE "(^|[^A-Za-z0-9_])${name}[[:space:]]*=[[:space:]]*sys\.argv\[" || return 1
     paths=$(named_paths)
     [ -n "$paths" ] && ! printf '%s\n' "$paths" | grep -vqE "$SCRATCH_RE"
 }
