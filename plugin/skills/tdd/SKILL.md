@@ -8,23 +8,23 @@ argument-hint: "<behaviour to build or change>"
 
 A green suite is the target an agent optimises for, so the tests decide what "done" means. This loop makes them
 worth keeping: each one fails for the right reason first, asserts behaviour through a public interface, and takes its
-expected value from somewhere other than the code. `rules/testing.md` names the shapes that pass while
-protecting nothing, `kit:test-design` decides which tests exist and at which level; the Tests section of the matching `kit:review` stack reference and the project's own testing
-rule add the stack checks.
+expected value from somewhere other than the code. `rules/testing.md` decides which tests exist, at which level, and
+names the shapes that protect nothing; read it first. The Tests section of the matching `kit:review` stack reference
+and the project's own testing rule add the stack checks.
 
 ## 1. Agree the seams
 
 A seam is the public boundary a test observes behaviour through: an HTTP endpoint, a service method, a component's
 rendered output, a CLI. Before any test, list the seams you propose, each with one line on what it catches and what
-it misses, and confirm them with the user. **No test at an unconfirmed seam.** Prefer the highest seam that stays
-fast and deterministic; a seam that needs a type you own mocked is too low. When the seam itself is unclear (no
+it misses, and confirm them with the user. **No test at an unconfirmed seam.** Pick the lowest seam that
+can fail on the behaviour; one that needs a type you own mocked is too low. When the seam itself is unclear (no
 public interface reaches the behaviour), that is a design question: say so before building around it.
 
 ## 2. List the behaviours
 
 Write the behaviours as one-line cases with literal inputs and outputs, from the request, the issue or the user:
-happy path, each rule's boundary, each failure the caller can see, after the existing-test grep and level choice of
-`kit:test-design`. Ask for any expected value you would otherwise have to compute with the code you are about to write. This list is the plan; it is not written as tests yet.
+happy path, each rule's boundary, each failure the caller can see, minus every case an
+existing test already fails on (`rules/testing.md`). Ask for any expected value you would otherwise have to compute with the code you are about to write. This list is the plan; it is not written as tests yet.
 
 ## 3. One slice at a time
 

@@ -11,16 +11,22 @@ paths:
 
 # Tests
 
-## Before adding a test
+**Before writing a test, name the defect that would turn only this test red. No such defect, no test.**
 
-1. **Name the break:** the production change that must turn it red. If that change would be a decision, not a bug
-   (a new default, another wording), there is nothing to test.
-2. **Look for the test that already catches it.** Found → stop, or add the case there. No second class per feature,
-   no test class per production class.
-3. **Unit test unless only an integration test can go red** (query, transaction, security, HTTP). Never both.
-4. **Slow or unseen by users → the project's slow tag,** so it runs after the push, not before.
+## Principles
 
-How to pick cases and prune: `kit:test-design`.
+- **Behaviour, not criteria.** Test what a caller would notice breaking; requirements and methods are not a test
+  count. A new default or wording is a decision, not a defect.
+- **One home per behaviour.** Change its test before adding another, and delete the one it replaces. No second class
+  per feature, no class per production class; a test born green goes.
+- **Lowest level that can fail.** A unit test unless only the query, transaction, security or HTTP can go red; never
+  both. Roughly 80% unit, 15% integration, 5% end-to-end.
+- **A test brings data, never an environment.** Contexts, containers and mocks belong to the suite.
+- **Never wait.** Control time; a sleep measures the machine.
+- **Speed decides when it runs.** Before the push, what users or money depend on; the rest after it, under the
+  project's slow tag. A test no run includes goes.
+- **A test lives as long as its behaviour.** One-off code (a data migration) is verified once, then its test goes.
+- **A second opinion finds defects, not coverage.** It leaves a test only for a defect it found.
 
 ## Shapes that protect nothing
 
@@ -59,6 +65,8 @@ else's test; never write them, and name them when you find them. A project's own
 
 ## How a test is built
 
+- Cases: one per equivalence class and both sides of each boundary, plus each failure the caller can see. A mapping
+  table gets one per distinct branch, never one per row.
 - One behaviour a caller relies on, named after it; one reason to fail, so the failure message names what broke. A
   name that needs "and" is two tests. Arrange, act and assert are split by blank lines, never by comments. Objects
   several tests build come from one factory with overrides; the values the test is about stay visible in it.

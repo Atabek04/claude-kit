@@ -81,8 +81,9 @@ findings in the shape below, under 400 words, ending `FINDINGS: <n>`.
     a non-blocking suggestion with the concrete simpler form, per [value-vs-cost.md](references/value-vs-cost.md).
 - **Spec:** a requirement or criterion missing or partial; behaviour nobody asked for; a criterion that looks done but
   is wrong. Quote the spec line each time.
-- **Tests:** the shapes in `rules/testing.md` by name; a new test class for a feature that already has one; the stack reference's test section; a changed behaviour
-  or criterion with no test; a test that stays green if its guarded line is deleted or inverted.
+- **Tests:** the principles and shapes in `rules/testing.md` by name; the stack reference's test section; a changed
+  behaviour with no test; a test that stays green if its guarded line is deleted or inverted; an added test that
+  could go, named with the one that still fails for its defect.
 
 ```
 [P<0-3>] [hard|judgement] <verdict-style title, ≤80 chars>

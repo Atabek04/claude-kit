@@ -1,6 +1,6 @@
 ---
 name: testgen
-description: Plans test coverage from measured gaps (JaCoCo branch data, or the stack's coverage report) weighted by the project's high-risk paths, then writes the tests from that plan. Two modes, run in separate sessions so the writer does not grade its own assumptions. Use for "/kit:testgen plan <target>", "/kit:testgen write <plan>", "plan test coverage", "what tests are we missing", "close the coverage gaps", "cover this class or package", or when a kit:review Tests axis hands off its gaps. Not for deciding the cases of a new feature (kit:test-design, kit:tdd).
+description: Plans test coverage from measured gaps (JaCoCo branch data, or the stack's coverage report) weighted by the project's high-risk paths, then writes the tests from that plan. Two modes, run in separate sessions so the writer does not grade its own assumptions. Use for "/kit:testgen plan <target>", "/kit:testgen write <plan>", "plan test coverage", "what tests are we missing", "close the coverage gaps", "cover this class or package", or when a kit:review Tests axis hands off its gaps. Not for deciding the cases of a new feature (kit:tdd).
 ---
 
 # Test generation: plan, then write
@@ -17,7 +17,7 @@ sessions: a model that writes tests and grades them in one context validates its
   worst-covered classes of the whole project. Omitted in `write`: the newest file under `docs/testplans/`.
 - No mode: ask which, the two do different things.
 
-Read first, both modes: `rules/testing.md`, `kit:test-design`, the project's test conventions (`.claude/spec/project.md`
+Read first, both modes: `rules/testing.md`, the project's test conventions (`.claude/spec/project.md`
 § Tasks or its testing section, else `CLAUDE.md`), its high-risk paths (`.claude/review/risk.md` and the invariants in
 `CLAUDE.md`), and 2-3 existing tests of the same type. Match the suite; never start a parallel style.
 
@@ -36,7 +36,7 @@ Format and rubric: `references/plan-mode.md`.
 3. **Weight by risk.** Coverage treats every branch alike; the project does not. A gap on a high-risk path is `high`
    and is written first; config holders and pass-through delegates are `low`, usually "skip, not worth a test".
 4. **Fold in a test audit** if one exists (`docs/reviews/*tests*`): weak existing tests are gaps too.
-5. **Run each row through `kit:test-design`:** grep finds no existing test of that behaviour, the level is the lowest
+5. **Run each row through the principles of `rules/testing.md`:** grep finds no existing test of that behaviour, the level is the lowest
    that can fail, and no new app context is added. A covered behaviour gets the missing case in its existing class.
 6. Write the plan, then offer `/kit:testgen write <plan-file>` in a fresh session.
 

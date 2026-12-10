@@ -41,8 +41,8 @@ For each batch with an unchecked criterion, in order. `BASE` is `HEAD` when the 
 that commit when the batch runs as several sessions: a test an earlier session of the same batch wrote is never locked.
 
 1. **Lock** the tests older than `BASE`, except the `Unlock:` paths: write `.claude/spec-loop.local` (gitignored)
-   with `base=<BASE>` and one `unlock=<path>` line per path; the kit's `lock-tests.sh` hook then refuses edits to
-   older tests, and `~/claude-kit/plugin/scripts/check-test-integrity.sh <BASE> [unlocked ...]` joins the gate.
+   with `base=<BASE>` and one `unlock=<path>` line per path; the kit's `lock-tests.sh` hook then refuses to remove or
+   change a line of an older test (adding lines is free), and `~/claude-kit/plugin/scripts/check-test-integrity.sh <BASE> [unlocked ...]` joins the gate.
    Test paths: project `.claude/spec.env` when the defaults miss. First, one `haiku` search
    subagent lists every locked test that names a symbol, route, column, message or fixture state the batch changes,
    and every one that sends as invalid a value this batch makes valid (an enum value, type or code it adds); add the
@@ -50,12 +50,12 @@ that commit when the batch runs as several sessions: a test an earlier session o
    only what the search missed.
 2. **Implement.** One subagent with the implement briefing.
 3. **Verify on disk, not from the prose.** Tree clean; `HEAD` is the reported SHA and is new; every criterion of the
-   batch is `[x]`; the Session Log has the batch's row; every test class the batch added, independent tests
-   included, is named on its `Verify:` line, by project.md "Loop"'s check when it has one.
+   batch is `[x]`; the Session Log has the batch's row; every test class the batch added is named on its `Verify:`
+   line, by project.md "Loop"'s check when it has one.
 4. **Independent tests.** A second subagent with the test briefing. It never saw the implementer's session, so its
-   oracle can only come from the spec. It is a check, not suite growth: the briefing keeps only tests whose
-   criterion no committed test asserts. After `PASS` verify as in stage 3; after `FAIL` the failing tests are the only uncommitted change. Skip it for a batch
-   with no new behaviour (renames, moves, docs) and say why in the row.
+   oracle can only come from the spec. It looks for defects: passing tests are thrown away, so after `PASS` `HEAD` is
+   unchanged and the tree clean, and after `FAIL` the failing tests are the only uncommitted change. The fix commits
+   each real one. Skip it for a batch with no new behaviour (renames, moves, docs) and say why in the row.
 5. **Gate and review, in parallel.** Only you run the gate (project.md "Loop"), in the background, while one
    subagent runs `kit:review <BASE>` with this spec, plus any extra reviewer project.md "Loop" names (the kit ships
    `kit:code-reviewer`, a criteria-to-tests check of one batch). A review with a
@@ -115,7 +115,8 @@ Under 40 lines, in this order:
   commit is ever red.
 - Solve the criterion for every valid input, not the tests' inputs: no branch, constant or lookup that exists to make
   a test pass. A second agent will test the batch with inputs you have not seen.
-- Tests that existed before BASE are locked. One that fails means the code is wrong or the spec contradicts it.
+- A test that existed before BASE takes new lines, never a changed or removed one. One that fails means the code is
+  wrong or the spec contradicts it. A new case goes into the class that covers the feature, not a new class.
 - Do not push and do not run the full gate: the orchestrator runs it after you. Do not touch another batch's tasks.
   Never edit spec.md.
 - Before your last commit, run in the foreground the batch's Verify line, the test groups of the modules you
@@ -139,18 +140,15 @@ Under 40 lines, in this order:
 The worktree, `BASE`, the batch's criteria and the rules they cite, quoted, then verbatim:
 
 ```text
-You write independent tests for a batch another agent implemented. Your value is that you have not seen how it was
-written, so keep it that way: read `git diff <BASE> --stat`, then only the public signatures, endpoints and DTOs the
-batch added. Do not read method bodies or the implementer's tests.
-- Per criterion, one test whose expected value is a literal from the criterion or rule, with inputs the criterion
-  implies but its examples do not show.
-- One test that drives the batch's criteria together through one realistic flow.
-- Add them to the test class that already covers the feature, never a new class beside it; a new class only when
-  the batch's `--stat` shows none for that feature. Shared fixtures and mocks come from the project's base class.
-- Never change production code. A failing test stays failing and uncommitted: report the criterion, the expected
-  value with its source, and the actual value.
-- Once every test passes, grep the committed tests for each criterion's literal (code, status, value). Delete a
-  passing test whose literal another test already asserts through the same seam; commit the rest.
+You look for defects in a batch another agent implemented. Your value is that you have not seen how it was written,
+so keep it that way: read `git diff <BASE> --stat`, then only the public signatures, endpoints and DTOs the batch
+added. Do not read method bodies or the implementer's tests.
+- Try the inputs each criterion implies but its examples do not show, and one realistic flow across the criteria.
+  Every expected value is a literal from the criterion or rule.
+- Write them in the test class that already covers the feature, on the project's base class.
+- Never change production code, and commit nothing.
+- Delete every test that passes: it found no defect. Leave a failing one uncommitted and report the criterion, the
+  expected value with its source, and the actual value.
 Reply in at most ten lines, ending with exactly one line: TESTS: PASS <head sha> | TESTS: FAIL <n>
 ```
 

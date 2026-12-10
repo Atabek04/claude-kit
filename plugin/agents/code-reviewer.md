@@ -31,9 +31,8 @@ attention where a script cannot look.
 2. **The shapes of `rules/testing.md`, by name.** Tautological (the oracle comes from the code, not the criterion:
    the finding that matters most), structural, mock-the-world (including a fake that cannot fail), special-cased
    (production code that recognises a test's input).
-3. **Realistic cases.** For each rule the batch implements, the equivalence classes and boundaries of
-   `kit:test-design` that apply are tested, and rules that share a flow are tested together. Name the missing case
-   concretely ("two concurrent confirms of one hold"), never "add more edge cases".
+3. **Missing and surplus tests.** Name a missing case concretely ("two concurrent confirms of one hold"), never "add
+   more edge cases". Name each test the batch adds that could go, with the test that still fails for its defect.
 4. **Invariants.** The project's rules from `project.md` hold in the diff: atomic state changes, audit rows, no
    external call in a transaction, no breaking change to a consumed contract, no PII in logs.
 5. **Mocks.** No mock of the unit under test or of a type we own; a repository runs against a real database.
