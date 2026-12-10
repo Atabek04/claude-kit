@@ -492,6 +492,7 @@ main() {
     run_mr_review_cases
     run_hand_typed_cases
     run_lock_tests_cases
+    run_test_integrity_cases
     run_commit_command_cases
     printf '%s passed, %s failed\n' "$PASS" "$FAIL"
     [ "$FAIL" -eq 0 ]

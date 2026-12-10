@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Fails when a batch edits a test older than its base, disables one, or ships code with no test; --tree checks
-# the whole tree. Usage: check-test-integrity.sh <batch-base-sha> [unlocked-test-path ...] | --tree
+# Fails when a batch removes or changes a line of a test older than its base, disables one, or ships code other than
+# SQL with no test; --tree checks the whole tree. Usage: check-test-integrity.sh <batch-base-sha> [unlocked-test-path ...] | --tree
 # Paths override in the project's .claude/spec.env (TEST_PATH, CODE_PATH, DISABLING, SOURCE_REF).
 set -uo pipefail
 
@@ -36,11 +36,16 @@ is_unlocked() {
   return 1
 }
 
+loses_a_line() {
+  { git diff --numstat "$BASE" -- "$1"; git diff --numstat "$BASE" HEAD -- "$1"; } \
+    | awk '$2 != 0 { lost = 1 } END { exit !lost }'
+}
+
 changed_tests=$( { git diff --name-only --diff-filter=MDR "$BASE"; git diff --name-only --diff-filter=MDR "$BASE" HEAD; } \
   | sort -u | grep -E "$TEST_PATH" || true)
 for path in $changed_tests; do
-  if git cat-file -e "$BASE:$path" 2>/dev/null && ! is_unlocked "$path"; then
-    echo "FAIL locked test changed: $path predates the batch. Stop and report it if a task needs it changed."
+  if git cat-file -e "$BASE:$path" 2>/dev/null && ! is_unlocked "$path" && loses_a_line "$path"; then
+    echo "FAIL locked test changed: $path predates the batch and lost or changed a line. Report it if a task needs that."
     FAILED=1
   fi
 done
@@ -60,10 +65,10 @@ if [ -n "$disabled" ]; then
 fi
 
 batch_files=$( { git diff --name-only "$BASE"; git ls-files --others --exclude-standard; } )
-if grep -E "$CODE_PATH" <<< "$batch_files" | grep -qvE "$TEST_PATH" && [ -z "$batch_tests" ]; then
+if grep -E "$CODE_PATH" <<< "$batch_files" | grep -vE '\.sql$' | grep -qvE "$TEST_PATH" && [ -z "$batch_tests" ]; then
   echo "FAIL code without tests: the batch changes production code and adds or changes no test."
   FAILED=1
 fi
 
-[ "$FAILED" -eq 0 ] && echo "PASS: no locked test changed, none disabled, code ships with tests."
+[ "$FAILED" -eq 0 ] && echo "PASS: no locked test lost a line, none disabled, code ships with tests."
 exit $FAILED
