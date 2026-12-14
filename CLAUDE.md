@@ -74,6 +74,10 @@ kept-vs-dropped table of equal rows, three paragraphs and a sources section.
 - Scope is the requirement: an option, parameter, config key, abstraction or file needs a requirement or a second
   caller today, or it goes. A refactor that makes this change smaller or safer is in scope; a defect beside it gets
   one line in the report, unless it is the cause.
+- Guard only a failure something can reach: name the code path (endpoint, job, migration, consumer call) or the
+  prod evidence that produces it. A state only a person breaking a rule creates gets a spec or doc line, never code.
+  Every option list starts with the no-code option; a pick that beats it names that path. Pushed back on a pick:
+  recheck its premise before offering a cheaper mechanism.
 - Switching a feature off starts with one question to its owner: will it come back? Not planned: hard-code the off
   state (no env, no runtime switch) and log a backlog item to delete the code once traces show no caller for a few
   releases. A runtime switch only for a planned return or a staged rollout.
