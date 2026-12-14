@@ -22,6 +22,7 @@ or "Updates".
 
 No header. The problem in one to three sentences (who hits it, what fails today), then the solution in one or two.
 Then the ticket links, only if the repo's MR history carries them. A reader who stops here knows why the MR exists.
+Work that already has a ticket or MR (another team's part, a follow-up) is linked where it is named, never retold.
 
 ## Contract sections, when the MR changes one
 
@@ -33,6 +34,8 @@ What an MR adds on top of the spec's blocks:
   row counts it touches on prod, dated.
 - **API:** an endpoint this MR only calls is one bullet with the fields it now reads or sends and a link to the
   producer's MR, never a second block. Each contract is drawn once, in the MR of the service that owns it.
+- **Config:** each new, renamed or removed env var or secret: its name, required or its default, what it holds
+  (never a value), the stages that need it. Who sets it goes to `## Rollout`.
 - Example values are test data, never a real person's or customer's.
 
 ## Behaviour sections
@@ -49,8 +52,11 @@ What an MR adds on top of the spec's blocks:
 - `## Decisions`: a trade-off made during the work that the spec or ticket does not hold, the runner-up, the known
   shortcomings.
 - `## Not in this MR`: deliberate scope cuts and follow-ups.
-- `## Rollout`: deploy order, flags, what to check after. For a set of MRs across repos: the order, and what a
-  wrong order does.
+- `## Rollout`: every step outside the diff that shipping needs, in order: deploy order across repos, flags, and
+  actions owned by others (DevOps: env vars, secrets, routes; frontend or mobile: the matching change; the BA: a
+  check on a stage). One bullet each: the owner, the action, what it blocks (merge, test, prod or nothing), and
+  the ticket or MR linked when one exists. A wrong order says what it breaks; a stage the change must not reach
+  before a consumer ships says so.
 
 ## Test plan
 
@@ -118,8 +124,12 @@ GET /api/v1/admin/bookings
 - Written once, in the transaction that confirms the booking; `Booking.storeReceipt` is the only writer
 - A spent credit with no readable receipt still confirms; the receipt stays empty
 
+## Config
+- `PAYMENTS_CONSUME_TIMEOUT_MS`: optional, default 3000, timeout of `POST /payments/consume`; test and prod
+
 ## Rollout
 - payments!30 first; any other order shows dashes until it lands
+- Admin web: receipt column, admin-web!41; nothing blocks on it
 
 ## Test plan
 - [x] MR pipeline green on `83b1704`
