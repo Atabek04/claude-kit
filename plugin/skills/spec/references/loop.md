@@ -115,6 +115,8 @@ Under 40 lines, in this order:
   commit is ever red.
 - Solve the criterion for every valid input, not the tests' inputs: no branch, constant or lookup that exists to make
   a test pass. A second agent will test the batch with inputs you have not seen.
+- A check that compares several fields (a signature's id, action, stage, hash; a role and a unit) gets one test per
+  field: delete that field's comparison and exactly that test goes red.
 - A test that existed before BASE takes new lines, never a changed or removed one. One that fails means the code is
   wrong or the spec contradicts it. A new case goes into the class that covers the feature, not a new class.
 - Do not push and do not run the full gate: the orchestrator runs it after you. Do not touch another batch's tasks.
