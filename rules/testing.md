@@ -25,6 +25,8 @@ paths:
 - **Never wait.** Control time; a sleep measures the machine.
 - **Speed decides when it runs.** Before the push, what users or money depend on; the rest after it, under the
   project's slow tag. A test no run includes goes.
+- **Green where CI runs it.** Before the MR, a new test passes under CI's exact test command with only what the runner
+  has: on a runner without Docker, a container test must match the pattern that job excludes.
 - **A test lives as long as its behaviour.** One-off code (a data migration) is verified once, then its test goes.
 - **A second opinion finds defects, not coverage.** It leaves a test only for a defect it found.
 
