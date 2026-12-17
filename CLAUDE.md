@@ -137,7 +137,9 @@ Unsure → escalate. Never rephrase past a pattern, disable a gate, widen an ign
 regenerate a baseline over new violations; evasion is worse than failure because the diff looks like compliance.
 Chain a gate and the step it guards with `&&`, never `;`: a red gate must stop the commit or push. Never pipe a gate
 into `tail`/`grep` in that chain: the pipe returns the filter's status and a red gate passes. Redirect to a file.
-The full suite runs once per change, at the gate that guards the push; an inner loop runs what the change touches.
+While working, run the tests the change touches; run the full gate once, as your own command, before the push. A git
+hook that would take longer than a few seconds only checks the gate's receipt. After two failed fixes of one red job,
+stop and report.
 Changing a rule touches every test that pins its old behaviour: grep the tests and specs for it (unit and
 integration alike, by the old value) and run them first; a hand-picked set of classes is not that grep.
 
