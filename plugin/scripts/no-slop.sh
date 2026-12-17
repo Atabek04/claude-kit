@@ -254,12 +254,22 @@ function todo_bad(s,   kws, i, kw, padded, after) {
     return 0
 }
 
+# Two numbers are HTTP statuses only in a slash list ("403/409, not 404") or on a line with a status word.
+function without_status_pairs(ls,   code, pair) {
+    code = "(20[0-6]|30[1-8]|4[0-2][0-9]|50[0-4])"
+    pair = code ",[ \t]+(not|а не)[ \t]+" code "([^0-9]|$)"
+    gsub("(^|[^0-9])" code "/" pair, " ", ls)
+    if (ls ~ /(^|[^a-z])(http|status|answers?|returns?|responds?)([^a-z]|$)|статус|отвеча|возвраща/)
+        gsub("(^|[^0-9])" pair, " ", ls)
+    return ls
+}
+
 function changelog_hit(s, ls, dated_ok) {
     if (s ~ /(^|[^A-Za-z0-9_])(Removed|Added|Replaced|Deleted|Renamed|Changed|Introduced|Fixed)[ \t]+(on[ \t]+)?20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/) return 1
     if (ls ~ /(^|[^a-z0-9_])(this|it|that|the (rule|file|function|method|field|check|list))[ \t]+(used to|previously)([^a-z0-9_]|$)/) return 1
     if (ls ~ /(^|[^a-z0-9_])(we|i)[ \t]+((just|now|then)[ \t]+)?(removed|added|deleted|replaced|renamed|refactored|changed|moved|split|inlined)([^a-z0-9_]|$)/) return 1
     if (dated_ok && ls ~ /(^|[^a-z0-9_])(until|as of|before)[ \t]+20[0-9][0-9](-[0-9][0-9])?([^0-9]|$)/) return 1
-    if (ls ~ /[0-9][^,;:]{0,12},[ \t]+(not|а не)[ \t]+(~|≈)?[0-9]/) return 1
+    if (without_status_pairs(ls) ~ /[0-9][^,;:]{0,12},[ \t]+(not|а не)[ \t]+(~|≈)?[0-9]/) return 1
     if (ls ~ /(^|[^a-z0-9_])(instead of|(raised|lowered|increased|reduced|bumped) from)[ \t]+(~|≈)?[0-9]/) return 1
     if (ls ~ /(вместо|(увеличен|уменьшен|поднят|снижен)[^ \t]*[ \t]+с)[ \t]+(~|≈)?[0-9]/) return 1
     return 0

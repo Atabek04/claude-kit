@@ -330,6 +330,17 @@ val a = 1
 // Returns 0, not null, when the list is empty.
 // Retries 3 times, not in parallel.
 val a = 1
+=== changelog allow: status list in markdown | docs/NOTES.md | allow
+- [ ] The endpoint tells any user whether a request exists (403/409, not 404)
+=== changelog allow: status beside a status word | src/A.kt | allow
+// Answers 409, not 404, when the request is closed.
+val a = 1
+=== changelog deny: status-like numbers without a status word | src/A.kt | deny:changelog
+// timeout 500, not 400: the p99 sits just above
+val a = 1
+=== changelog deny: old value beside a status pair | src/A.kt | deny:changelog
+// Returns 409, not 404, after 4 s, not 3
+val a = 1
 === changelog allow: removed items | src/A.kt | allow
 // Removed items are kept for 30 days.
 // The migration was added by Flyway.
