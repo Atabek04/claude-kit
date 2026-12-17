@@ -84,9 +84,14 @@ Write the body to a file with the Write tool, then run the helper. It picks GitL
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/scripts/mr.sh" open <source> <target> "<title>" <body-file>   # prints "exists N URL" or "created N URL"
 "${CLAUDE_PLUGIN_ROOT}/scripts/mr.sh" describe <number> <body-file> ["<title>"]     # replaces the description
+"${CLAUDE_PLUGIN_ROOT}/scripts/mr.sh" status <number>                               # "N state target merge-status pipeline"
+"${CLAUDE_PLUGIN_ROOT}/scripts/mr.sh" retarget <number> <branch>                    # a stacked request after its base merged
+"${CLAUDE_PLUGIN_ROOT}/scripts/mr.sh" merge <number>                                # only when mergeable; keeps the source branch
 ```
 
 - `open` returns the open MR of the source branch when there is one, so it never makes a duplicate.
+- `merge` is for the branch the project lets you merge (its `CLAUDE.md` names who merges which branch). For anything
+  the helper lacks, call the API directly with `$GITLAB_TOKEN` in a `PRIVATE-TOKEN` header, never printing it.
 - Authentication: call the helper straight away, no check first. GitLab reads `GITLAB_TOKEN`, GitHub the `gh` login.
   On "not set" or "refused", tell the user which variable or login to fix; never read, print or search for the
   token (no `~/.netrc`, no credential helper).

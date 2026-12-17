@@ -1,5 +1,6 @@
 #!/bin/bash
-# GitLab merge requests and GitHub pull requests: open, describe, refs, threads, post, reply, resolve, note.
+# GitLab merge requests and GitHub pull requests: open, describe, refs, threads, post, reply, resolve, note, status,
+# retarget, merge.
 # Provider from origin (github.com is GitHub, else GitLab; REVIEW_PROVIDER overrides). Needs jq and curl or gh.
 # GitLab: GITLAB_TOKEN, optional GITLAB_URL and GITLAB_PROJECT. GitHub: gh login, optional GITHUB_REPOSITORY.
 set -u
@@ -282,6 +283,56 @@ cmd_describe() {
     jq -r '"described \(.iid) \(.web_url)"' "$TMP/out"
 }
 
+# status NUMBER: "<number> <state> <target> <merge status> <pipeline>"; merge status is mergeable or the blocker.
+cmd_status() {
+    if [ "$PROVIDER" = github ]; then
+        api GET "/pulls/$1"
+        need_ok "read pull request"
+        jq -r '"\(.number) \(.state) \(.base.ref) \(.mergeable_state // "unknown") -"' "$TMP/out"
+        return
+    fi
+    api GET "/merge_requests/$1"
+    need_ok "read merge request"
+    jq -r '"\(.iid) \(.state) \(.target_branch) \(.detailed_merge_status) \(.head_pipeline.status // "-")"' "$TMP/out"
+}
+
+# retarget NUMBER BRANCH: changes the target branch, for a stacked request after its base merged.
+cmd_retarget() {
+    local target=${2:-}
+    branch_arg "$target"
+    if [ "$PROVIDER" = github ]; then
+        jq -n --arg b "$target" '{base: $b}' > "$TMP/payload.json"
+        api PATCH "/pulls/$1" "$TMP/payload.json"
+        need_ok "retarget pull request"
+        jq -r '"retargeted \(.number) \(.base.ref)"' "$TMP/out"
+        return
+    fi
+    jq -n --arg b "$target" '{target_branch: $b}' > "$TMP/payload.json"
+    api PUT "/merge_requests/$1" "$TMP/payload.json"
+    need_ok "retarget merge request"
+    jq -r '"retargeted \(.iid) \(.target_branch)"' "$TMP/out"
+}
+
+# merge NUMBER: merges only when the request reports mergeable; the source branch is kept.
+cmd_merge() {
+    local state
+    state=$(cmd_status "$1") || exit 1
+    case $state in
+        *" mergeable "* | *" clean "*) ;;
+        *) die "not merged, status: $state" ;;
+    esac
+    if [ "$PROVIDER" = github ]; then
+        api PUT "/pulls/$1/merge"
+        need_ok "merge pull request"
+        printf 'merged %s\n' "$1"
+        return
+    fi
+    jq -n '{should_remove_source_branch: false}' > "$TMP/payload.json"
+    api PUT "/merge_requests/$1/merge" "$TMP/payload.json"
+    need_ok "merge merge request"
+    jq -r '"merged \(.iid) \(.merge_commit_sha[0:8])"' "$TMP/out"
+}
+
 CMD=${1:-}
 if [ "$CMD" = open ]; then
     branch_arg "${2:-}"
@@ -297,5 +348,8 @@ case $CMD in
     reply) cmd_reply "$2" "${3:-}" "${4:-}" ;;
     resolve) cmd_resolve "$2" "${3:-}" ;;
     note) cmd_note "$2" "${3:-}" ;;
-    *) die "usage: mr.sh open <source> <target> <title> <body-file> | <describe|refs|threads|post|reply|resolve|note> <number> [args]" ;;
+    status) cmd_status "$2" ;;
+    retarget) cmd_retarget "$2" "${3:-}" ;;
+    merge) cmd_merge "$2" ;;
+    *) die "usage: mr.sh open <source> <target> <title> <body-file> | <describe|refs|threads|post|reply|resolve|note|status|retarget|merge> <number> [args]" ;;
 esac

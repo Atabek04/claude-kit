@@ -23,7 +23,8 @@ done
 { printf '%s %s\n' "$method" "$url"; [ -n "$data" ] && cat "$data" && echo; } >> "$STUB_LOG"
 status=200 body='{}'
 case "$method $url" in
-    "GET "*/merge_requests/7) body='{"iid":7,"title":"t","state":"opened","web_url":"u","source_branch":"s","target_branch":"d","diff_refs":{"base_sha":"b1","start_sha":"s1","head_sha":"h1"}}' ;;
+    "GET "*/merge_requests/7) body='{"iid":7,"title":"t","state":"opened","web_url":"u","source_branch":"s","target_branch":"d","detailed_merge_status":"'"${STUB_MERGE_STATUS:-mergeable}"'","head_pipeline":null,"diff_refs":{"base_sha":"b1","start_sha":"s1","head_sha":"h1"}}' ;;
+    "PUT "*/merge_requests/7/merge) body='{"iid":7,"merge_commit_sha":"0123456789abcdef"}' ;;
     "GET "*/discussions\?per_page=100) body='[{"id":"d1","notes":[{"id":11,"system":false,"resolved":false,"body":"issue (blocking): x\nmore","position":{"new_path":"a/B.kt","new_line":5}}]},{"id":"d2","notes":[{"id":12,"system":true,"body":"merged"}]}]' ;;
     "POST "*/merge_requests/7/discussions)
         if [ "${STUB_POSITION_FAIL:-}" = 1 ] && grep -q '"position"' "$data"; then
@@ -173,6 +174,21 @@ run_mr_review_cases() {
 
     mr_run describe 7 "$d/body.md" "New title" > /dev/null
     assert_has "mr describe sends a given title" "$(cat "$d/log")" '"title": "New title"'
+
+    out=$(mr_run status 7)
+    assert_has "mr status prints state, target, merge status and pipeline" "$out" "7 opened d mergeable -"
+
+    out=$(mr_run merge 7)
+    assert_has "mr merge reports the merge commit" "$out" "merged 7 01234567"
+    assert_has "mr merge keeps the source branch" "$(cat "$d/log")" '"should_remove_source_branch": false'
+
+    out=$(STUB_MERGE_STATUS=checking mr_run merge 7)
+    assert_has "mr merge refuses a request that is not mergeable" "$out" "not merged, status: 7 opened d checking -"
+    assert_lacks "mr merge sends no merge call when blocked" "$(cat "$d/log")" 'PUT'
+
+    out=$(mr_run retarget 7 develop)
+    assert_has "mr retarget reports the new target" "$out" "retargeted 7"
+    assert_has "mr retarget sends the target branch" "$(cat "$d/log")" '"target_branch": "develop"'
 
     out=$(STUB_STATUS=401 mr_run refs 7)
     assert_has "mr names a rejected token" "$out" "GITLAB_TOKEN is set but rejected"
