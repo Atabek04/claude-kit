@@ -509,6 +509,8 @@ function do_markdown(   t, s, q) {
     }
     gsub(/"[^"]*"/, "", q)
     if (index(q, "\"")) { q = substr(q, 1, index(q, "\"") - 1); md_open_quote = 1 }
+    # A bold title ending in "what we changed" names a topic; a note that records an edit goes on to say what.
+    sub(/[Ww]hat we (changed|added|removed|moved|replaced)[.:]?\*\*/, "**", q)
     if (s != "" && changelog_hit(q, tolower(q), s ~ /^[>#*]/)) viol(nr, nr, "changelog", s)
 }
 

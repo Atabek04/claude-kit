@@ -367,6 +367,12 @@ Example of what to avoid:
 Prices as of 2026-09-27, after the June adjustment. Recheck before ordering.
 === changelog allow: markdown prose | docs/NOTES.md | allow
 Items removed by the user stay for 30 days.
+=== changelog allow: markdown bold title naming a topic | docs/PAPER.md | allow
+6. **What broke and what we changed.** The design lessons another builder can reuse.
+=== changelog deny: markdown narration after a bold title | docs/NOTES.md | deny:changelog
+6. **What we changed.** We removed the retry.
+=== changelog deny: markdown what we changed in running text | docs/NOTES.md | deny:changelog
+This is what we changed in the parser.
 === markdown skips the other checks | docs/NOTES.md | allow
 // Step 1: this is prose in a doc
 1. Validate input
