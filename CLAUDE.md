@@ -91,6 +91,8 @@ kept-vs-dropped table of equal rows, three paragraphs and a sources section.
   What a field means comes from the code of every service that writes it, not the one that reads it.
   What a stage runs comes from the stage (call its API, read its deployed tag), never a branch name: repos often
   deploy by tag from any branch, so `test` or `main` can lag behind what is live.
+  Whether something can be bought comes from its order form with our exact options (region, OS, term), stopping before
+  the order is placed, never from a plan page: plan pages list regions that are sold out.
 - What the data holds (counts, empty fields, value formats, what a migration or a required field will meet) is read
   from prod before it is claimed, read-only: a read-only DB user, else a GET endpoint, else a query the user runs.
   Dev and test rows show that a query works, never what prod holds. Each figure names its environment and date; what
