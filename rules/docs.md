@@ -5,6 +5,11 @@ paths:
 
 # Project docs
 
+- **Write facts, not lectures.** Each line is a fact, rule, number, command or link the reader acts on; a reason is one
+  clause. Cut introductions, generic advice, persuasion, a summary of what was just said, and anything another doc owns
+  (link it). Reread once only to delete.
+- **Replace an outdated line, never append a correction under it.** Superseded content goes to the decision log or is
+  deleted.
 - A stale doc is worse than a missing one: it sends the next agent to write confident, wrong code.
 - Derive what the code can tell (endpoints, tables, columns, routes): generate it or link the generator, never
   hand-write a copy.
