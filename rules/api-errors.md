@@ -40,6 +40,10 @@ paths:
 - **Map what the client library really throws.** Read its source or bytecode, or drive it against a local server
   that fails the way the upstream does. A handler for an exception the library wraps away is dead code that hides
   the real path to 500.
+- **Bad input is never a 500:** an unreadable body, a null or a missing required field returns 400 and names every
+  violation in one response, never the catch-all. A non-null Kotlin type fails at the first field before validation
+  runs: declare required fields nullable and validate them. Each endpoint has a test sending its required fields as
+  null and asserting 400 with all of them listed.
 - **Status states whose fault it is:**
   - 4xx: the caller (400 unparsable, 401 no identity, 403 not allowed, 404 missing, 409 state conflict, 422 rule
     not met, 429 per-caller rate limit).

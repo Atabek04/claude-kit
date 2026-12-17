@@ -31,6 +31,8 @@ When the project enables it, its `react-hooks/*` lint rules fail CI; write code 
 
 - One fact, one surface: a state is announced in one place, never a banner, a chip and a toast at once. A persistent
   condition (offline, outage) is a banner or chip bound to the state; a one-off outcome (saved) is a toast.
+- A form maps to an API payload without `!` or `as` casts: validate, block submit and show the field error, so a
+  null in a required field never goes out.
 - A variant of an existing component is a prop, never a copy; two solutions for one job become one, never three.
 - The main result is open on arrival: a single result is expanded, so is the first of several; collapse is for
   history and noise.
