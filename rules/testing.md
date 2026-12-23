@@ -36,7 +36,8 @@ A green suite is the target an agent optimises for. These shapes pass while prot
 else's test; never write them, and name them when you find them. A project's own testing rules take precedence.
 
 - **Unguarded:** delete or invert the production line the assertion is meant to guard and the test still passes, so
-  it protects nothing. Check every new test this way by reading the code.
+  it protects nothing. Check every new test this way by running it: delete or invert the line, see the test red,
+  restore.
 - **Tautological:** the expected value comes from the code under test (printed by running it, recomputed with its
   formula, read from its constants, returned by a mock the test configured). Take it from the spec, as a literal.
 - **Structural:** the test asserts how the code is written (reads source text, pins private calls), so it breaks on a

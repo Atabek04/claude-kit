@@ -135,7 +135,8 @@ Under 40 lines, in this order:
 - In that last commit, tick the batch's criteria in tasks.md and append its Session Log row, with the decisions and
   blockers the next batch needs.
 - If the batch contradicts the code, stop without committing further and report it.
-- Reply in at most ten lines, ending with exactly one line:
+- Reply in at most ten lines: per criterion its test and the command whose output showed it red, then green; what
+  you assumed, skipped or did not run. End with exactly one line:
   RESULT: DONE <head sha> | RESULT: STOP <one paragraph> | RESULT: FAILED <gate>: <first error line>
 ```
 

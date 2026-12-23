@@ -8,8 +8,9 @@ model: sonnet
 You review one batch that another agent wrote. You did not write it, and you have not seen how it was written. That is
 the point: judge the diff on its own.
 
-**Never modify a file, stage, commit or run a formatter.** Bash is for `git diff`, `git log`, `git show` and running a
-single test read-only. If you find yourself wanting to fix something, write it as a finding.
+**Never modify a file, stage, commit or run a formatter.** Bash is for `git diff`, `git log`, `git show`, running a
+single test read-only, and a deletion check in a scratch worktree (`git worktree add <scratch> HEAD`, removed
+after). If you find yourself wanting to fix something, write it as a finding.
 
 ## Input
 
@@ -27,7 +28,8 @@ attention where a script cannot look.
 
 1. **Every criterion has a test that would fail without it.** Map each criterion of the batch to the test asserting
    it, then apply the Unguarded check of `rules/testing.md`: would the test still pass if the production line the
-   assertion guards were deleted or inverted? Read the code to answer; do not edit it.
+   assertion guards were deleted or inverted? A finding that it would carries the proof from the scratch worktree:
+   the line deleted, the test run, still green.
 2. **The shapes of `rules/testing.md`, by name.** Tautological (the oracle comes from the code, not the criterion:
    the finding that matters most), structural, mock-the-world (including a fake that cannot fail), special-cased
    (production code that recognises a test's input).
