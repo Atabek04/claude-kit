@@ -59,8 +59,9 @@ that commit when the batch runs as several sessions: a test an earlier session o
    each real one. Skip it for a batch with no new behaviour (renames, moves, docs) and say why in the row.
 5. **Gate and review, in parallel.** Only you run the gate (project.md "Loop"), in the background, while one
    subagent runs `kit:review <BASE>` with this spec, plus any extra reviewer project.md "Loop" names (the kit ships
-   `kit:code-reviewer`, a criteria-to-tests check of one batch). A review with a
-   P0 or P1 is `FAIL <n>`, one with neither is `PASS`, one that could not run is `BLOCKED <reason>`.
+   `kit:code-reviewer`, a criteria-to-tests check of one batch). A batch with a `[UI]` task also gets a rendered check
+   in the running app by the agent project.md "Loop" names: the touched screens and one user flow end to end. A
+   review with a P0 or P1 is `FAIL <n>`, one with neither is `PASS`, one that could not run is `BLOCKED <reason>`.
    A remote gate (project.md "Gate" names CI): push the spec branch, keep its MR or PR open so the pipeline runs,
    and wait on the pipeline of that exact SHA; every job line counts, as for a local gate.
 6. **Next batch** once every gate job passes and no fix-now finding is open, after deleting
@@ -89,7 +90,8 @@ that commit when the batch runs as several sessions: a test an earlier session o
   means a wrong design, not a wrong guess. Still failing, or the same gate failing with the same cause in two
   batches: park the batch (Session Log `blocked`, the finding and every attempt), push what is green, and continue
   with the next batch its `Depends:` allows. Stop only when no runnable batch is left.
-- **A reviewer `BLOCKED`:** record it in the Session Log row and continue; the owner checks that batch by hand.
+- **A reviewer `BLOCKED`:** record it in the Session Log row and continue. A `[UI]` criterion that no rendered check
+  backs goes back to `[ ]` with `owner-check`; it never stays ticked.
 
 At most eight subagent spawns per batch; one more would park it like a finding past its third fix.
 
