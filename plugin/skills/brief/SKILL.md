@@ -8,7 +8,8 @@ argument-hint: "<handoff | subagent> <task>"
 
 The reader is a capable engineer who has read nothing of this conversation. Everything it needs is in the prompt or
 behind a path in it; everything else costs its attention. Anthropic prompting guidance: be clear and direct, give the
-why, separate parts with XML tags, state the output (docs.claude.com, "Prompt engineering overview").
+why, separate parts with XML tags, state the output
+(platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices, read 2026-12-23).
 
 ## Rules
 
@@ -51,7 +52,7 @@ decisions (who, date), environments and what is deployed where.
 
 <constraints>
 Files and repos it may touch, those it must not; actions that need the user's OK first (deploys, tickets, MRs,
-contract changes); the checks it runs.
+contract changes); the checks it runs; what it decides alone and logs, and the one condition it stops on.
 </constraints>
 
 <open_questions>Each with who answers it and where the answer will appear.</open_questions>
