@@ -29,11 +29,12 @@ Stop and name the missing step if any fails:
 - The session can edit, build, test and commit without a permission prompt; the first prompt stalls an unwatched loop.
 - Pre-flight answered: one message listed every blocker and open question for all remaining batches (approvals such
   as a breaking contract or a changed test assertion, missing access or remotes, spec ambiguity, external writes the
-  user must allow: remote, MR, ticket text), and the user answered each.
+  user must allow: remote, MR, ticket text). Each question carries a reversible default the loop builds on, marked
+  `owner-review` in the Session Log; the loop waits only for what no default stands in for: a purchase, a credential,
+  an external write, cutting what the spec promises.
 
-After pre-flight the loop runs to the end without check-ins: routine choices are decided and stated in the MR. It
-stops mid-run only for what pre-flight could not foresee: a new breaking contract, the gate red twice, or a spec
-contradiction found in code.
+After pre-flight the loop runs to the end without check-ins: a choice no rule reserves is decided, logged and stated in
+the MR. A blocker parks only its batch (Outcomes); the loop ends early only when no batch its `Depends:` allows is left.
 
 ## Stages, per batch
 
@@ -68,8 +69,9 @@ that commit when the batch runs as several sessions: a test an earlier session o
 
 **Outcomes.**
 
-- **`RESULT: STOP`** from the implementer: end the loop and give the owner the reason verbatim. Only the owner
-  resolves a spec/code contradiction; once the spec is amended and resealed, `--loop` resumes.
+- **`RESULT: STOP`** from the implementer: a locked test that needs only an identifier, import or setup change goes on
+  `Unlock:` by you, logged, and the batch is re-briefed. An assertion change or a spec/code contradiction parks the
+  batch for the owner, quoted verbatim; the loop continues, and resumes it once the spec is amended and resealed.
 - **A failure** (stage 3 mismatch, `TESTS: FAIL`, a failing gate job, a reviewer `FAIL`): judge a failing independent
   test against `spec.md` like any finding. Wait for every stage-5 result, triage, then fix the fix-now findings by
   "Who fixes it". The fix commits on top, keeps older tests locked, is never red, and runs the check that failed
@@ -89,7 +91,7 @@ that commit when the batch runs as several sessions: a test an earlier session o
   with the next batch its `Depends:` allows. Stop only when no runnable batch is left.
 - **A reviewer `BLOCKED`:** record it in the Session Log row and continue; the owner checks that batch by hand.
 
-At most eight subagent spawns per remaining batch.
+At most eight subagent spawns per batch; one more would park it like a finding past its third fix.
 
 **Parallel batches.** A batch whose `Depends:` batches are all done and whose `Files:` share nothing with a batch in
 flight may run its stages in its own worktree, cut from the spec branch HEAD (kit `docs/worktrees.md`). Its

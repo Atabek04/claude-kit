@@ -81,7 +81,8 @@ kept-vs-dropped table of equal rows, three paragraphs and a sources section.
 
 **Asking**
 - A question sent to its owner (user, analyst, consumer team) stays theirs until answered, whoever tells me to decide:
-  I recommend. Meanwhile build only what every answer keeps.
+  I recommend. Meanwhile build only what every answer keeps; an unattended loop also builds the reversible default,
+  marked `owner-review`.
 - Before asking anyone, call the endpoint or read the code and doc that would answer. What is left: a fact only its
   owner holds is a question, sent with evidence and my best guess; a missing value with a safe fallback is a data
   request, never a blocker; a choice the requirement settles or a later edit reverses is mine, listed as an assumption;
