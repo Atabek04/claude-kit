@@ -164,6 +164,9 @@ from the registry or GitHub releases, cited with the read date.
 - At most 4 workers at once. Before more than 5 in total, state count, model and rough tokens (~250k each) and wait.
 - Every brief and new-session prompt follows `kit:brief`. Gaps a worker reports are fixed in the brief, not by the
   worker; a recurring review finding becomes one line in the next brief's checklist.
+- A worker reading images gets at most ~10 page images and a checklist file it ticks per page, so a stop resumes
+  where it ended; drafting and checking go to separate workers.
+- A worker's "checked" is a claim: before accepting it, compare one sampled page of its output with the source.
 - Clear a worker's blockers before it starts (permissions, unlocks, access).
 - When a live session built the thing in question, ask it (`ListAgents`, `SendMessage`) before re-deriving it.
 - Before creating a worktree or sending work to a cloud session: `docs/worktrees.md`.
