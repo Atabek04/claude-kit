@@ -97,6 +97,9 @@ kept-vs-dropped table of equal rows, three paragraphs and a sources section.
 - Another service's behaviour comes from its current code, cited `file:line`, never from our docs, comments or DTO
   names; a contradiction fixes the doc too. What a field means comes from every service that writes it.
 - What a stage runs comes from the stage (its API, its deployed tag), never a branch name.
+- How a tool or product behaves (a setting, a default, a limit) is searched before answering, in its docs and
+  changelog, then articles and forums where users report what it really does; quote with URLs. An answer hedged "I
+  haven't checked" is a defect: check first.
 - Whether something can be bought comes from its order form with our exact options, stopping before the order is placed.
 - What the data holds (counts, empty fields, formats, what a migration will meet) is read from prod, read-only: a
   read-only DB user, else a GET endpoint, else a query the user runs. Dev rows prove only that a query works. Each figure
