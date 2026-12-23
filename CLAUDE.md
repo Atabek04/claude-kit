@@ -173,6 +173,8 @@ from the registry or GitHub releases, cited with the read date.
 - A worker's "checked" is a claim: before accepting it, compare one sampled page of its output with the source.
 - Clear a worker's blockers before it starts (permissions, unlocks, access).
 - When a live session built the thing in question, ask it (`ListAgents`, `SendMessage`) before re-deriving it.
+- A session's state is read in the same turn it is reported, newest events first, and given with the read time; a
+  status carried from an earlier read is stale, because the user may have acted in that session since.
 - Before creating a worktree or sending work to a cloud session: `docs/worktrees.md`.
 
 ## Git
