@@ -25,6 +25,14 @@ The comment rules have the same problem. They are in the global rules, and a mod
 under any directory holding a `.hand-typed` file. The owner creates that file in a learning project; deleting it lifts
 the gate. The rule it enforces: `rules/hand-typed.md`.
 
+## The session-state gate
+
+`session-state-gate.sh` runs on Stop. It blocks a final message that links a desktop session (`[title](#local_<id>)`)
+when nothing in the same turn read that session: `list_sessions` or `start_session` covers every link, `list_events` or
+`get_session` covers its own, and a prompt that is the session's own report covers its sender. It blocks once per stop
+and allows when it cannot judge (no `python3`, no transcript). It cannot tell a state claim from a plain pointer, so a
+pointer costs one extra read. A cloud session, or one named without a link, is not checked. Cases: `test/session-state.sh`.
+
 ## The no-slop gate
 
 `no-slop.sh` mechanically enforces the "Code" comment and naming rules from the kit `CLAUDE.md` and the UI defaults

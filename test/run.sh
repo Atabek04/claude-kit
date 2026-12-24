@@ -463,6 +463,8 @@ EOF" "$PROJ"
 . "$ROOT/test/lock-tests.sh"
 # shellcheck source=test/commit-command.sh
 . "$ROOT/test/commit-command.sh"
+# shellcheck source=test/session-state.sh
+. "$ROOT/test/session-state.sh"
 
 main() {
     mkdir -p "$WORK/cases" "$PROJ"
@@ -494,6 +496,7 @@ main() {
     run_lock_tests_cases
     run_test_integrity_cases
     run_commit_command_cases
+    run_session_state_cases
     printf '%s passed, %s failed\n' "$PASS" "$FAIL"
     [ "$FAIL" -eq 0 ]
 }

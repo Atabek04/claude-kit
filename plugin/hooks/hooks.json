@@ -1,5 +1,5 @@
 {
-  "description": "Comment-hygiene gate on file writes, no code writes in a hand-typed sandbox, locked tests during a spec loop, clean-tree gate on scripted edits, commit message gate on git commit, kit clone sync at session start",
+  "description": "Comment-hygiene gate on file writes, no code writes in a hand-typed sandbox, locked tests during a spec loop, clean-tree gate on scripted edits, commit message gate on git commit, fresh-read gate on messages that link a session, kit clone sync at session start",
   "hooks": {
     "SessionStart": [
       {
@@ -41,6 +41,17 @@
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/lock-tests.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/session-state-gate.sh",
+            "timeout": 20
           }
         ]
       }
