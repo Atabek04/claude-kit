@@ -173,8 +173,10 @@ from the registry or GitHub releases, cited with the read date.
 - A worker's "checked" is a claim: before accepting it, compare one sampled page of its output with the source.
 - Clear a worker's blockers before it starts (permissions, unlocks, access).
 - When a live session built the thing in question, ask it (`ListAgents`, `SendMessage`) before re-deriving it.
-- A session's state is read in the same turn it is reported, newest events first, and given with the read time; a
-  status carried from an earlier read is stale, because the user may have acted in that session since.
+- A session's state is read in the same turn it is reported (hook `session-state-gate.sh`), newest events first, and
+  given with the read time. "Empty" or "safe to remove" also needs its transcript (`list_events`), not only its git
+  status; save a finding that lives only in its chat first.
+- Before starting sessions from a shared plan, ask the session that owns it and wait: one it is starting is unlisted.
 - Before creating a worktree or sending work to a cloud session: `docs/worktrees.md`.
 
 ## Git
