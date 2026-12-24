@@ -23,6 +23,8 @@ uses real content from it, never lorem ipsum or invented metrics.
 - **Jobs before data.** List the 2 or 3 things the user opens the screen to do; every element serves one. A job the
   data cannot serve yet is raised as a gap, never dropped in silence. No raw code, enum, slug or id reaches the
   screen: a part-of-speech tag or a source key gets the words a user would use.
+- **Show the product, never a drawing of it.** A marketing scene that presents a feature renders the product's own
+  screen (its components, UI strings and data); a diagram of boxes and arrows standing in for it reads as generated.
 
 ## Defaults to avoid where the brief leaves a choice open
 
@@ -41,7 +43,9 @@ these looks lists it in `ui_allow`.
 ## Plan, check, build
 
 1. **References:** 3 to 6 real product screens doing the same job, at the target viewport. They set the bar for
-   layout, density and hierarchy; the project's tokens still own colour and type.
+   layout, density and hierarchy; the project's tokens still own colour and type. Each new kind of element (a
+   diagram, a chat, an animated scene) gets its own references, motion recorded as clips or frame sequences: page
+   screenshots do not set the bar for how a thing moves.
 2. **Plan:** 4 to 6 named colours with hex values; one or two typefaces with roles and a type scale; a layout in one
    sentence plus an ASCII wireframe, with alignment; two or three principles for what makes this screen its own.
 3. **Check against the brief:** for each part, would a similar brief have produced the same thing? If yes, revise it
@@ -70,6 +74,8 @@ tabs), never in a value.
 ## Principles
 
 - **One bold move.** One memorable element; everything around it quiet.
+- **One idea per section.** A section that shows two ideas (a flow and a conversation) becomes two sections, each
+  with its own colour roles.
 - **Surfaces share one temperature.** Page, card and sheet are steps on one hue's lightness ladder (OKLCH: hue within
   10°, chroma within 0.02, lightness 3 to 6 points apart); never a pure `#fff` card on a tinted page, never a neutral
   grey beside a warm tint. Compute each surface pair's hue and lightness; the eye forgives what the screen does not.
