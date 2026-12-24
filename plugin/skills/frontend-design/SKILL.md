@@ -50,8 +50,8 @@ these looks lists it in `ui_allow`.
    sentence plus an ASCII wireframe, with alignment; two or three principles for what makes this screen its own.
 3. **Check against the brief:** for each part, would a similar brief have produced the same thing? If yes, revise it
    and say what changed. Brief the tone with references, never "modern" or "clean"; state what must not appear.
-4. **Build:** read the real component and token files rather than paraphrasing them; keep spacing and radii at the
-   values the system defines. Watch selector specificity where section and element classes meet.
+4. **Build** to `../ux-review/references/judgment.md` § B, in every state it names. Reuse the shared component, a new
+   look as its variant, and read the real token files: new code adds no raw value.
 5. **Critique:** screenshot at the references' viewport. A fresh-context subagent gets only the reference and build
    images side by side plus the ban list, never the code or your opinion, and names the three biggest gaps; fix them.
    The builder's own verdict never closes this step: with no screenshot or subagent, report the critique as not run.
@@ -79,12 +79,9 @@ tabs), never in a value.
 - **Surfaces share one temperature.** Page, card and sheet are steps on one hue's lightness ladder (OKLCH: hue within
   10°, chroma within 0.02, lightness 3 to 6 points apart); never a pure `#fff` card on a tinted page, never a neutral
   grey beside a warm tint. Compute each surface pair's hue and lightness; the eye forgives what the screen does not.
-- **Typography carries the voice.** At most two families, clearly distinct; body lines under about 80 characters,
-  serif body a little looser in line-height.
-- **Structure is information.** Borders, numbering, dividers and labels encode something about the content or go.
-- **Motion has a reason.** One orchestrated moment at most; motion that answers a user action shows what changed.
-- **Quality floor, unannounced.** Responsive to mobile, visible keyboard focus, reduced motion respected, accessible
-  contrast.
+- **Typography carries the voice.** At most two families, clearly distinct; serif body a little looser in line-height.
+- **Motion has a reason.** One orchestrated moment at most, none under reduced motion; motion that answers a user action
+  shows what changed.
 
 ## Copy
 

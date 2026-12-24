@@ -43,7 +43,7 @@ merge anywhere. One reversible change per iteration.
 STOP: after 2 iterations with no new DEFECT (summarise loop-state.md), or after the same error 3 times
 (flag it, you are stuck).
 
-TOKENS: accessibility snapshots over screenshots; read loop-state.md, not the history.
+TOKENS: screenshots for looks, accessibility snapshots for structure; read loop-state.md, not the history.
 
 ON "the report": run the graduation gate over loop-state.md, write docs/reviews/<date>-loop.pdf.md with a
 verdict cover and before/after cards, render it with the skill's scripts/build_report.py.
