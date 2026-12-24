@@ -24,14 +24,15 @@ decide. Your context has to last the whole spec, so open a source file only for 
 Stop and name the missing step if any fails:
 
 - `spec.md` and `tasks.md` both carry a `reviewed` seal, and `approved` when project.md "Approval" requires it.
-- A `[UI]` spec has `## Chosen design` filled.
+- A `[UI]` spec has `## Chosen design` filled with the owner's own pick, on autopilot too: a pick by the lead session or
+  a design critic does not count. Without it the UI batches wait and the others run.
 - You are in the spec's worktree on its branch, `git status --porcelain` is empty, and its dependencies are installed.
 - The session can edit, build, test and commit without a permission prompt; the first prompt stalls an unwatched loop.
 - Pre-flight answered: one message listed every blocker and open question for all remaining batches (approvals such
   as a breaking contract or a changed test assertion, missing access or remotes, spec ambiguity, external writes the
   user must allow: remote, MR, ticket text). Each question carries a reversible default the loop builds on, marked
-  `owner-review` in the Session Log; the loop waits only for what no default stands in for: a purchase, a credential,
-  an external write, cutting what the spec promises.
+  `owner-review` in the Session Log; the loop waits only for what no default stands in for: a design pick, a
+  purchase, a credential, an external write, cutting what the spec promises.
 
 After pre-flight the loop runs to the end without check-ins: a choice no rule reserves is decided, logged and stated in
 the MR. A blocker parks only its batch (Outcomes); the loop ends early only when no batch its `Depends:` allows is left.
