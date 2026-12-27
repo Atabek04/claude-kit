@@ -30,6 +30,8 @@ why, separate parts with XML tags, state the output
   it (job, copy, contrast, raw codes) rather than copy it faithfully.
 - **A brief that reads the web names the hosts it needs,** each fetched once from this session first: a host the
   network refuses is an environment change for the user, asked before the brief, not the receiver's dead end.
+- **A list of fixes is numbered, and the report answers every number:** done, or not done and why. The sender checks
+  each against the diff.
 - **No real citizen data:** no IINs, names, phones, booking or application ids from prod; test values only.
 
 ## Shape

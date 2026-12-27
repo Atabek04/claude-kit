@@ -170,8 +170,9 @@ from the registry or GitHub releases, cited with the read date.
   worker; a recurring review finding becomes one line in the next brief's checklist.
 - A worker reading images gets at most ~10 page images and a checklist file it ticks per page, so a stop resumes
   where it ended; drafting and checking go to separate workers.
-- A worker's "checked" is a claim: before accepting it, compare one sampled page of its output with the source.
-- Clear a worker's blockers before it starts (permissions, unlocks, access).
+- A worker's "checked" is a claim: compare one sampled page with its source; for UI, read the code, open the screen.
+- Clear a worker's blockers before it starts (permissions, unlocks, access). Sessions hand the orchestrator a commit
+  with a green gate, and it lands them on `main` itself once the user allowed it that; a deploy stays the user's.
 - When a live session built the thing in question, ask it (`ListAgents`, `SendMessage`) before re-deriving it.
 - A session's state is read in the same turn it is reported (hook `session-state-gate.sh`), newest events first, and
   given with the read time. "Empty" or "safe to remove" also needs its transcript (`list_events`), not only its git
