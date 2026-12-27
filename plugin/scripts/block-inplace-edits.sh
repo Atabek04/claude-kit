@@ -162,9 +162,17 @@ if [ -n "$SED_INPLACE" ]; then
     deny_unless_clean_tree "In-place sed/perl edit: it reports success after changing nothing."
 fi
 
+python_writes_only_scratch() {
+    printf '%s' "$COMMAND" |
+        python3 -I "$(dirname "${BASH_SOURCE[0]}")/scratch-writes.py" \
+            "${SESSION_CWD:-$PWD}" \
+            "$SCRATCH_RE" 2> /dev/null
+}
+
 # Any interpreter that writes a file back, asserted or not.
 if printf '%s' "$COMMAND" | grep -qE '(^|[|;&[:space:]])(python3?|ruby|node|deno|php)([[:space:]]|$)' \
-    && printf '%s' "$COMMAND" | grep -qE '(\.write\(|\.write_text\(|writeFileSync|File\.write|\.writelines\(|open\([^)]*["'"'"']w)'; then
+    && printf '%s' "$COMMAND" | grep -qE '(\.write\(|\.write_text\(|writeFileSync|File\.write|\.writelines\(|open\([^)]*["'"'"']w)' \
+    && ! python_writes_only_scratch; then
     deny_unless_clean_tree "Script writing a project file."
 fi
 
