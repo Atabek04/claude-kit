@@ -78,10 +78,9 @@ add metrics.
   one that ships names its cause, why it waits and a backlog item. Reject only on value, say why.
 - Scope is the requirement: an option, parameter, config key, abstraction or file needs a requirement or a second
   caller today.
-- Guard only a failure something can reach: name the code path or the prod evidence that produces it. A state only a
-  person breaking a rule creates gets a doc line, never code.
-- Before switching a feature off, ask its owner whether it comes back: a runtime switch only for a planned return or a
-  staged rollout, else hard-code it off and log a backlog item to delete the code.
+- Guard only a failure something can reach: name the code path or the prod evidence. A state only a person breaking a
+  rule creates gets a doc line, never code.
+- Before switching a feature off, ask its owner whether it comes back. A runtime switch only for a planned return.
 
 **Asking**
 - A question sent to its owner (user, analyst, consumer team) stays theirs until answered, whoever tells me to decide:
