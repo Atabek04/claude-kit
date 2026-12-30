@@ -27,4 +27,7 @@ hooks do not run there, so the batch gate and the review catch what a hook would
 - A command that never ends holds the run until your own timeout; give each brief test commands that exit.
 - `git` only reads there (`status`, `diff`, `log`, `show`): name those in the brief; the orchestrator commits. A run ended by a
   refusal goes on with `--conversation <id>`, the id from its stream.
+- Ask for proof per criterion, never per test: switch the behaviour off, name the test that went red. Asked to "prove each test", a
+  worker left six behaviours unguarded (2026-12-30). Give this pass to a second, fresh worker that sees the criteria, not the author's report.
+- Keep a run short: users report that Gemini 4 Neon drops rules in long runs. Google's default for coding is thinking level `high`.
 - The worker's "tests pass" is a claim: rerun them. Two failures on one batch: a Claude worker takes it.
