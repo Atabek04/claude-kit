@@ -20,7 +20,8 @@ already states is never copied in; name it in one clause if the reader needs to 
 2. **Read the code the feature touches before writing a line:** project.md "Search surface", the owner notes, and
    the services, routes, screens and config the feature passes through. The Traps section is the reason to do this.
 3. Think in three passes, then write once. The passes are how you think, not sections in the file:
-    - **Analyst.** Who has the problem, in which moment, what fails today, what number says it is fixed.
+    - **Analyst.** What premise does the request rest on, does the code confirm it, what happens if nothing is built.
+      Who has the problem, in which moment, what fails today, what number says it is fixed.
     - **Skeptic.** Per rule and story, the unhappy paths: double submit, concurrent edit, retry after a timeout, a
       deleted parent, wrong role or another user's row, downstream failure, empty and maximum input, plus project.md
       "Spec rules". Each that applies becomes a criterion on the story it breaks.

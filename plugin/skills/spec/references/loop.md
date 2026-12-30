@@ -124,6 +124,8 @@ Under 40 lines, in this order:
   field: delete that field's comparison and exactly that test goes red.
 - A test that existed before BASE takes new lines, never a changed or removed one. One that fails means the code is
   wrong or the spec contradicts it. A new case goes into the class that covers the feature, not a new class.
+- Existing code is evidence, not authority: copy the pattern the brief names, not the nearest file. A bad shape you
+  would copy or work around is fixed first in its own commit, behaviour unchanged; one you do not touch is reported.
 - Do not push and do not run the full gate: the orchestrator runs it after you. Do not touch another batch's tasks.
   Never edit spec.md.
 - Before your last commit, run in the foreground the batch's Verify line, the test groups of the modules you
@@ -174,8 +176,11 @@ Reply in at most ten lines, ending with RESULT: DONE <head sha> or RESULT: FAILE
 
 ## After the last batch
 
-1. **The full gate once** on the whole branch (project.md "Landing"). A failure: one fix subagent with the failing
+1. **Clean up once.** One subagent reads the branch's whole diff for what no single batch shows: two ways to do one job,
+   near-copies, dead code, comments `rules/code.md` rejects. Behaviour and tests stay, lines may only fall, each fix
+   commits alone. Finding nothing is a result.
+2. **The full gate once** on the whole branch (project.md "Landing"). A failure: one fix subagent with the failing
    job's log, then the gate again. The same job failing twice: stop and report.
-2. **Land** per project.md "Landing".
-3. **Report:** batches done, commits, every verdict and how many fix rounds each batch needed, findings dropped and
+3. **Land** per project.md "Landing".
+4. **Report:** batches done, commits, every verdict and how many fix rounds each batch needed, findings dropped and
    why, the gate result, and every failure-log row added.

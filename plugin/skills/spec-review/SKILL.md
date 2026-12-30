@@ -20,7 +20,7 @@ Find what costs an implementer a day while it still costs a line to fix.
 
 ## Pass 0: should it exist
 
-Answer all three in the verdict, each after a search, not from memory:
+Answer all four in the verdict, each after a search, not from memory:
 
 1. **What existing table, endpoint, tool, module or screen could absorb this?** Search project.md "Search surface".
    Name it, or name the search that found none.
@@ -28,6 +28,8 @@ Answer all three in the verdict, each after a search, not from memory:
    rule, an unchanged endpoint listed, pasted implementation, a DTO that differs from an existing one by a name.
 3. **What is the smallest version that still ships the capability?** Two sentences. If it is materially smaller than
    the document, that is the top finding.
+4. **What is the strongest objection to the design?** Name the premise it rests on, checked in the code, then why the
+   design survives or what changes.
 
 ## Pass 1: find every issue
 
@@ -46,7 +48,7 @@ A fix that needs a decision project.md "Approval" reserves goes under **Open**, 
 
 ```
 ### Review: <spec.md | tasks.md>, <name>
-**Should it exist:** absorbed by <X | search that found none>; cut <what | nothing>; smallest version <two sentences>
+**Should it exist:** absorbed by <X | search that found none>; cut <what | nothing>; smallest version <two sentences>; objection <one sentence, answered>
 **Fixed:** 🔴/🟡 <issue>: <fix>
 **Open (owner decides):** <issue>: <suggested fix>        (omitted when empty)
 **Verdict:** ✅ approved / ⚠️ approved with warnings / ❌ needs revision

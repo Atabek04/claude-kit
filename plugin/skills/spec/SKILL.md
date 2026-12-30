@@ -52,8 +52,8 @@ The same procedure runs by hand and inside each `--loop` implementer.
     - Tests commit with the code that makes them pass: no commit is ever red.
 7. **Implement** by project.md "Implementation". A decision the spec left open is made the way `kit:spec-write`
    "Options" says and recorded in the Session Log; a decision project.md "Approval" reserves is a blocker, never a
-   guess. A library a task names is installed, never replaced by an inline version. Nothing beyond the tasks'
-   deliverables.
+   guess. A library a task names is installed, never replaced by an inline version. Nothing beyond the
+   tasks' deliverables, except the preparing refactor kit `CLAUDE.md` "Judging" asks for.
 8. **Gate:** the batch's `Verify:` line, then project.md "Gate", every job green. Read the exit code and every job
    line, never a truncated listing. Then run `kit:review <BASE>` with this
    spec and fix every P0 and P1 before recording.

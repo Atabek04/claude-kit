@@ -43,8 +43,11 @@ the branch compiling with the gate green.
 7. **A criterion must hold with only this batch and earlier ones delivered.** Write the intermediate state and say in
    one clause what the later batch adds.
 8. **UI batches build `## Chosen design`** per project.md "UI design".
-9. **An answered open question is quoted in every batch it binds.** The implementer reads its batch, not the spec's
-   question list, so an answer left there is missed.
+9. **Prepare the ground.** Read the files a batch changes as their reviewer. A shape the batch would copy or work around
+   (two owners of one rule, a screen doing three jobs) becomes its first task: behaviour unchanged, tests green before
+   and after, worth judged by [value-vs-cost.md](../review/references/value-vs-cost.md). None found: say so.
+10. **An answered open question is quoted in every batch it binds.** The implementer reads its batch, not the spec's
+    question list, so an answer left there is missed.
 
 ## Tasks
 
