@@ -25,5 +25,6 @@ hooks do not run there, so the batch gate and the review catch what a hook would
 - Never `--dangerously-skip-permissions`, and no list of allowed commands instead of the sandbox: a refused command ends the run.
 - `agy` exits 0 with "SUCCESS" and an empty answer when a tool was refused: require a last line `RESULT: DONE` and read the diff.
 - A command that never ends holds the run until your own timeout; give each brief test commands that exit.
-- `git` does not work inside a worktree's sandbox: the orchestrator commits.
+- `git` only reads there (`status`, `diff`, `log`, `show`): name those in the brief; the orchestrator commits. A run ended by a
+  refusal goes on with `--conversation <id>`, the id from its stream.
 - The worker's "tests pass" is a claim: rerun them. Two failures on one batch: a Claude worker takes it.
