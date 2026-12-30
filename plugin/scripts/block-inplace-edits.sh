@@ -59,7 +59,7 @@ named_paths() {
         printf '%s' "$candidate" | grep -qE '^/dev/' && continue
         printf '%s\n' "$candidate"
     done < <(printf '%s' "$COMMAND" | grep -oE "(^|[[:space:]\"'=])(/|~|\\\$HOME)[^[:space:]\"';|&)]*" |
-        sed -E "s/^[[:space:]\"'=]//; \#^~[^/A-Za-z_+-]#d; s|^~|$HOME|; s|^\\\$HOME|$HOME|")
+        sed -E "s/^[[:space:]\"'=]//; \#^~[^/A-Za-z_+-]#d; s|^~([A-Za-z_])|$HOME/../\1|; s|^~|$HOME|; s|^\\\$HOME|$HOME|")
 }
 
 # Anything whose WRITE targets are all scratch is not a project edit, even when it reads project
