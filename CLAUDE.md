@@ -179,7 +179,7 @@ from the registry or GitHub releases, cited with the read date.
   given with the read time. "Empty" or "safe to remove" also needs its transcript (`list_events`), not only its git
   status; save a finding that lives only in its chat first.
 - Before starting sessions from a shared plan, ask the session that owns it and wait: one it is starting is unlisted.
-- Before creating a worktree or sending work to a cloud session: `docs/worktrees.md`.
+- Before creating a worktree or a cloud session: `docs/worktrees.md`; an Antigravity worker: `docs/antigravity.md`.
 
 ## Git
 
