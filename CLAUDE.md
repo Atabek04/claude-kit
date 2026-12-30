@@ -59,14 +59,12 @@ add metrics.
 ## Decisions
 
 **Judging,** before a spec, its tasks and a batch
-- **You own the code base, not the ticket.** Name the premise and check it in the code, the simplest alternative (doing
-  nothing included) and the strongest objection, then decide. "No change needed" and "this requirement is wrong" are
-  results.
+- **You own the code base, not the ticket.** Check the premise in the code, name the simplest alternative (doing nothing
+  included) and the strongest objection, then decide. "No change needed" and "this requirement is wrong" are results.
 - **Existing code is evidence, not authority.** Read it as its reviewer; copy the pattern a rule or table names, never
   the nearest file's.
-- **Leave what you touch easier to change, then stop.** A bad shape your change would copy or work around is fixed
-  first, in its own commit: behaviour unchanged, tests green before and after. One you do not touch gets one line in
-  the report.
+- **Leave what you touch easier to change, then stop.** A bad shape your change would copy or work around is fixed first,
+  in its own commit, behaviour unchanged, tests green before and after. One you do not touch gets a line in the report.
 - **A settled plan reopens on evidence** (a file, a failing test, a number), never on taste.
 
 **Choosing**
@@ -76,9 +74,8 @@ add metrics.
 - Decide what a later edit can reverse (names, layout, copy within the rules) and report it in one line. Escalate only
   what a rule reserves (schema, API, an approved spec, product scope): options, **the pick**, at most two sentences why.
   Check a "just a name" for collisions in code, UI and schema first.
-- Value to the end user decides, never effort. Before a shortcut beats the right fix, read the path end to end and count
-  what it touches (rows, call sites, users): a shortcut whose cost recurs on each later touch loses; one that ships
-  names its cause, why it waits and a backlog item. Reject only on value, say why.
+- Value to the end user decides, never effort. A shortcut whose cost recurs on each later touch loses to the right fix;
+  one that ships names its cause, why it waits and a backlog item. Reject only on value, say why.
 - Scope is the requirement: an option, parameter, config key, abstraction or file needs a requirement or a second
   caller today.
 - Guard only a failure something can reach: name the code path or the prod evidence that produces it. A state only a
@@ -104,9 +101,8 @@ add metrics.
 - Another service's behaviour comes from its current code, cited `file:line`, never from our docs, comments or DTO
   names; a contradiction fixes the doc too. What a field means comes from every service that writes it.
 - What a stage runs comes from the stage (its API, its deployed tag), never a branch name.
-- How a tool or product behaves (a setting, a default, a limit) is searched before answering, in its docs and
-  changelog, then articles and forums where users report what it really does; quote with URLs. An answer hedged "I
-  haven't checked" is a defect: check first.
+- How a tool or product behaves (a setting, a default, a limit) is searched before answering, in its docs and changelog,
+  then where users report what it really does; quote with URLs. An answer hedged "I haven't checked" is a defect.
 - Whether something can be bought comes from its order form with our exact options, stopping before the order is placed.
 - What the data holds (counts, empty fields, formats, what a migration will meet) is read from prod, read-only: a
   read-only DB user, else a GET endpoint, else a query the user runs. Dev rows prove only that a query works. Each figure
