@@ -370,159 +370,6 @@ run_diff_cases() {
     expect_cli_absent "staged: unstaged line is not reported" "unstaged"
 }
 
-inplace_case() {
-    local want=$1 cmd=$2 cwd=$3 out got
-    out=$(jq -n --arg c "$cmd" --arg d "$cwd" '{tool_name: "Bash", tool_input: {command: $c}, cwd: $d}' |
-        "$ROOT/plugin/scripts/block-inplace-edits.sh")
-    got=allow
-    [ -n "$out" ] && got=deny
-    if [ "$got" = "$want" ]; then ok "inplace $want: $cmd (cwd $cwd)"; else bad "inplace: $cmd (cwd $cwd)" "want $want, got $got"; fi
-}
-
-run_inplace_cases() {
-    mkdir -p "$PROJ/sub"
-    : > "$PROJ/existing.txt"
-    : > "$PROJ/sub/inner.txt"
-    inplace_case allow "cd /nonexistent/repo && printf x > existing.txt" "$PROJ"
-    inplace_case deny "printf x > existing.txt" "$PROJ"
-    inplace_case deny "cd $PROJ && printf x > existing.txt" "/"
-    inplace_case deny "cd sub && echo x > inner.txt" "$PROJ"
-    inplace_case allow "cd sub && echo x > new.txt" "$PROJ"
-    inplace_case allow "printf x > existing.txt" "/"
-    inplace_case deny "echo x > $PROJ/existing.txt" "/"
-    inplace_case deny "sed -i 's/a/b/' existing.txt" "$PROJ"
-    inplace_case deny "python3 -c \"open('existing.txt','w').write('x')\"" "$PROJ"
-    local clean="$WORK/clean"
-    new_repo "$clean"
-    printf 'a\n' > "$clean/f.txt"
-    ln -s /etc "$clean/escape"
-    ln -s "$clean" "$WORK/clean-link"
-    git -C "$clean" add f.txt escape && git -C "$clean" commit -qm init
-    inplace_case allow "cd $clean && sed -i 's/a/b/' $WORK/clean-link/f.txt" "/"
-    inplace_case deny "sed -i 's/a/b/' f.txt $clean/escape/hosts" "$clean"
-    inplace_case allow "sed -i 's/a/b/' f.txt" "$clean"
-    inplace_case allow "cd $clean && perl -pi -e 's/a/b/' $clean/f.txt" "/"
-    inplace_case allow "python3 -c \"open('f.txt','w').write('x')\"" "$clean"
-    inplace_case allow "printf x > f.txt" "$clean"
-    inplace_case deny "sed -i 's/a/b/' ~/.zshrc" "$clean"
-    inplace_case deny "sed -i 's/a/b/' f.txt \$HOME/.zshrc" "$clean"
-    inplace_case deny "sed -i 's/a/b/' /etc/hosts" "$clean"
-    inplace_case allow "sed -i '/^B16 runs as/,\$d' f.txt" "$clean"
-    inplace_case allow "sed -i 's/^/unlock=/' f.txt" "$clean"
-    inplace_case allow "python3 -c \"open('f.txt','w').write('about ~10 a day, ~\$0.30 each')\"" "$clean"
-    inplace_case deny "python3 -c \"open('f.txt','w').write('~10 a day')\" ~/.zshrc" "$clean"
-    inplace_case deny "sed -i 's/a/b/' f.txt ~root/.profile" "$clean"
-    inplace_case deny "sed -i '/^B16 runs as/d' f.txt /etc/hosts" "$clean"
-    inplace_case deny "sed -i 's/a/b/' f.txt" "/"
-    local scratch="$WORK/scratchpad/demo"
-    mkdir -p "$scratch"
-    : > "$scratch/existing.txt"
-    inplace_case allow "S=$scratch; cd \"\$S\" && echo x > existing.txt && echo y > ../log.txt" "$PROJ"
-    inplace_case allow "cd $scratch && python3 - <<'EOF'
-from pathlib import Path
-Path('fig.py').write_text('a -> b')
-EOF" "$PROJ"
-    inplace_case allow "S=$scratch; python3 -I - \$S <<'EOF'
-import sys
-sp = sys.argv[1]
-open(f\"{sp}/seed.sql\", \"w\").write('x')
-EOF" "$PROJ"
-    inplace_case deny "python3 -I - $scratch $PROJ <<'EOF'
-import sys
-sp = sys.argv[2]
-open(f\"{sp}/existing.txt\", \"w\").write('x')
-EOF" "$PROJ"
-    inplace_case deny "S=$scratch; python3 -I - \$S <<'EOF'
-import os
-sp = os.getcwd()
-open(f\"{sp}/existing.txt\", \"w\").write('x')
-EOF" "$PROJ"
-    inplace_case allow "S=$scratch; /bin/echo x > \$S/a.json; python3 -c \"open('\$S/b.html','w').write('x')\"" "$PROJ"
-    inplace_case allow "cd $scratch && /bin/echo x > a.json && python3 -c \"open('b.html','w').write('x')\"" "$PROJ"
-    inplace_case deny "S=$PROJ; T=$scratch; python3 -c \"open('\$S/existing.txt','w').write('x')\"" "$PROJ"
-    inplace_case deny "cd $scratch && /bin/echo x > $PROJ/existing.txt" "/"
-    inplace_case deny "cd $scratch && sed -i 's/a/b/' $PROJ/existing.txt" "/"
-    inplace_case deny "S=$scratch; cd \"\$S\" && echo x > ../../proj/existing.txt" "$PROJ"
-    run_inplace_script_cases "$scratch"
-}
-
-# The helper's own verdict, for commands the hook's earlier scratch exemptions settle before asking it.
-scratch_writes_deny_case() {
-    if printf '%s' "$1" | python3 -I "$ROOT/plugin/scripts/scratch-writes.py" "$PROJ" '/scratchpad/'; then
-        bad "scratch-writes: $1" "want unproven, got proven"
-    else
-        ok "scratch-writes unproven: $1"
-    fi
-}
-
-# Inline Python whose write target is built from variables, run from a dirty project.
-run_inplace_script_cases() {
-    local scratch=$1
-    ln -sfn "$PROJ" "$scratch/project-link"
-    inplace_case allow "cd $PROJ; python3 - <<'EOF'
-D='$scratch'
-text=open('existing.txt').read()
-open(D+'/ticks.md','w').write(text)
-EOF" "$PROJ"
-    inplace_case deny "cd $PROJ; python3 - <<'EOF'
-D='$scratch'
-open(D+'/ticks.md','w').write('x')
-open('existing.txt','w').write('x')
-EOF" "$PROJ"
-    inplace_case allow "cd $PROJ; S=$scratch
-cat > \$S/render.py <<'EOF'
-import sys, tempfile
-from pathlib import Path
-out=Path(sys.argv[1]); deck=Path(sys.argv[2])
-page=out/f'p{len(deck.name)}.html'; page.write_text('<b>x</b>')
-(Path(tempfile.mkdtemp())/'q.html').write_text('x')
-(Path(__file__).parent/'r.html').write_text('x')
-EOF
-python3 \$S/render.py \$S existing.txt; ls \$S/*.html" "$PROJ"
-    scratch_writes_deny_case "S=$scratch
-cat > \$S/render.py <<'EOF'
-import sys
-from pathlib import Path
-Path(sys.argv[2]).write_text('x')
-EOF
-python3 \$S/render.py \$S existing.txt"
-    scratch_writes_deny_case "cat > $scratch/edit.py <<'EOF'
-from pathlib import Path
-p=Path('existing.txt'); s=p.read_text()
-p.write_text(s)
-EOF
-python3 $scratch/edit.py"
-    inplace_case deny "python3 - <<'EOF'
-p='$scratch/a'
-p='existing.txt'
-open(p,'w').write('x')
-EOF" "$PROJ"
-    scratch_writes_deny_case "python3 - <<'EOF'
-from pathlib import Path
-(Path('$scratch')/'project-link'/'existing.txt').write_text('x')
-EOF"
-    scratch_writes_deny_case "python3 - <<'EOF'
-import shutil
-open('$scratch/a','w').write('x')
-shutil.copy('$scratch/a','existing.txt')
-EOF"
-    inplace_case deny "python3 - <<'EOF'
-D='$scratch'
-open(D+'/a','w').write('x')
-EOF
-echo x > existing.txt" "$PROJ"
-    inplace_case allow "cd $scratch; python3 - <<'EOF'
-open('check.py','w').write('x')
-EOF
-cd $PROJ; grep -c x existing.txt" "$PROJ"
-    inplace_case deny "cd $scratch; ls; cd $PROJ; python3 - <<'EOF'
-open('existing.txt','w').write('x')
-EOF" "$PROJ"
-    inplace_case deny "(cd $scratch && ls); python3 - <<'EOF'
-open('existing.txt','w').write('x')
-EOF" "$PROJ"
-}
-
 # shellcheck source=test/sync-kit.sh
 . "$ROOT/test/sync-kit.sh"
 # shellcheck source=test/commit-msg.sh
@@ -543,6 +390,8 @@ EOF" "$PROJ"
 . "$ROOT/test/commit-command.sh"
 # shellcheck source=test/session-state.sh
 . "$ROOT/test/session-state.sh"
+# shellcheck source=test/scripted-edits.sh
+. "$ROOT/test/scripted-edits.sh"
 
 main() {
     mkdir -p "$WORK/cases" "$PROJ"
@@ -562,7 +411,7 @@ main() {
     run_claude_kit_self_case
     run_tree_cases
     run_diff_cases
-    run_inplace_cases
+    run_scripted_edit_cases
     run_sync_kit_cases
     run_sync_kit_timeout_case
     run_commit_msg_cases

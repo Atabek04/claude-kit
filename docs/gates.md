@@ -4,20 +4,24 @@ How the kit's hooks and CI gates work. The rules they enforce are in the kit `CL
 
 ## Why hooks instead of prose
 
-Sessions run in auto mode, and auto mode injects a system reminder that tells the model to edit files with `sed`, heredocs
-and short scripts. The global `CLAUDE.md` says the opposite and claims precedence, but two conflicting prose instructions
-resolve unpredictably, and the injected one has won repeatedly. A hook does not negotiate.
-
-A bug and a deliberate bulk refactor look identical on the command line, so `block-inplace-edits.sh` gates on what can
-be recovered, not on intent: a scripted edit (`sed -i`, `perl -i`, an interpreter writing a file, a redirect over an
-existing file) passes only when the command's directory is in a git work tree with nothing uncommitted and every
-absolute or home path it names sits inside that tree. Then `git diff` shows the change and `git checkout .` undoes it.
-The losses this prevents (a file emptied by BSD `sed -i`, a `~/.zshrc` wiped) were all uncommitted work or files
-outside a repository. Scratch paths stay writable. Deliberately not a window the user opens by hand: it stalls every
-unattended or cloud run that needs a rename, since nobody is at the terminal.
-
-The comment rules have the same problem. They are in the global rules, and a model under pressure to finish writes
+The comment rules are in the global rules, and a model under pressure to finish writes
 `// Step 1:` anyway. The gate makes the cheap path the correct one.
+
+## Scripted edits
+
+`scripted-edits.py` runs around every Bash call. `sed` and `.replace()` report success while changing nothing, and
+`/rewind` does not restore a file that only Bash changed, so the hook makes a scripted edit visible and reversible
+instead of blocking it.
+
+- **Before** a command that looks like a scripted edit (in-place `sed` or `perl`, an interpreter that writes, a redirect
+  over an existing file), it stores the work tree, untracked files included, as a git tree built in a copy of the index.
+  The real index, branch and stash stay untouched.
+- **After** it, the model reads which files changed, "0 files changed" when none did, any file left empty, and the
+  `git restore --source=<tree>` command that undoes it. Git prunes an unreferenced tree after about two weeks.
+- **Denied:** a recognised overwrite of an existing file git cannot restore, outside a repository or ignored. Scratch
+  paths and `/dev` pass, and so does a log rewritten by the tool that produced it.
+- **Not seen:** `mv`, `cp`, `rm`, `truncate`, and a script file outside scratch. A change another session makes during
+  the command appears in the report too.
 
 ## The hand-typed sandbox gate
 

@@ -142,9 +142,9 @@ Comments and naming: `rules/code.md`, loaded with any source or config file.
 
 ## Files and shell
 
-- Read/Edit/Write for a file change: scripted writes fail silently. A bulk change may be scripted only in a clean git
-  tree (hook `block-inplace-edits.sh`): commit first, print the changed-file count, then grep that the old string is
-  gone. Never claim an edit succeeded without evidence.
+- Edit or Write for one exact change; a script for the same mechanical change in many places. Hook `scripted-edits.py`
+  snapshots the repository first and reports the changed files after: "0 files changed" or an unexpected file is a
+  failed edit. A file git cannot restore (outside a repository, or ignored) goes through Edit, never a script.
 - A file holding secrets (`.env*`, a settings `env` block, a shell rc): read key names only (`jq 'keys'`,
   `cut -d= -f1`); before an Edit, Read only the anchor line.
 - `export` does not persist across Bash calls: a project sets `JAVA_HOME` and the like in `.claude/settings.json` `env`.
